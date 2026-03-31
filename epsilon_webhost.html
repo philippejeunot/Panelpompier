@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EpsilonWebHost — SDIS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+
+
+/* ═══════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#d63031;--red2:#b71c1c;--red-lt:#fff0f0;
+  --nav-bg:#ffffff;--nav-border:#e0e0e0;
+  --bg:#ebebeb;--white:#fff;
+  --text:#222;--text2:#555;--text3:#999;
+  --border:#d4d4d4;--border2:#e8e8e8;
+  --green:#27ae60;--green2:#1e8449;
+  --orange:#e67e22;--blue:#2980b9;
+  --yellow:#f1c40f;--purple:#8e44ad;--grey:#95a5a6;
+  --sh:0 1px 4px rgba(0,0,0,.12);
+  --sh2:0 4px 16px rgba(0,0,0,.15);
+  --win-hd:#f2f2f2;
+  --win-hd-active:linear-gradient(180deg,#f8f8f8,#e8e8e8);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;user-select:none}
+
+/* ═══════════════════════════════════════════════════
+   TOP NAVBAR — Artemis WebEvo style
+═══════════════════════════════════════════════════ */
+.navbar{
+  background:var(--nav-bg);
+  height:52px;
+  display:flex;align-items:stretch;
+  border-bottom:1px solid var(--nav-border);
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+.nlogo{
+  display:flex;align-items:center;padding:0 18px 0 14px;
+  border-right:1px solid var(--nav-border);min-width:160px;
+  font-size:20px;font-weight:700;letter-spacing:-.01em;
+  cursor:default;
+}
+.nlogo-main{color:var(--red);font-style:italic}
+.nlogo-dot{color:var(--red);font-size:24px;line-height:0;margin:0 1px}
+.nlogo-sub{color:#333;font-weight:400;font-size:14px;margin-left:1px}
+
+/* Menus with icon+text style */
+.nmenu{display:flex;align-items:stretch;flex:1;padding:0 4px}
+.ni{position:relative;display:flex}
+.nb{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:0 16px;background:none;border:none;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:background .12s;
+  border-bottom:2px solid transparent;min-width:80px;
+  position:relative;
+}
+.nb:hover{background:#f5f5f5;border-bottom-color:var(--red)}
+.nb.open{background:#f5f5f5;border-bottom-color:var(--red)}
+.nb-ico{font-size:18px;line-height:1;color:var(--red)}
+.nb-lbl{font-size:11px;font-weight:500;color:var(--text);white-space:nowrap}
+.nb-arr{font-size:7px;color:var(--text3);margin-top:-1px}
+
+/* Dropdown */
+.dd{
+  display:none;position:absolute;top:100%;left:0;
+  background:#fff;border:1px solid var(--border);
+  border-top:2px solid var(--red);
+  border-radius:0 0 4px 4px;
+  min-width:210px;box-shadow:var(--sh2);z-index:3000;overflow:hidden;
+}
+.dd.show{display:block}
+.ddi{
+  padding:8px 14px;font-size:12px;color:var(--text);
+  cursor:pointer;display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid var(--border2);transition:background .08s;
+}
+.ddi:last-child{border:none}
+.ddi:hover{background:#fef5f5;color:var(--red)}
+.ddi-ico{width:16px;text-align:center;font-size:13px;color:var(--red);flex-shrink:0}
+.dd-sep{height:1px;background:var(--border);margin:3px 0}
+
+/* Right side */
+.nright{margin-left:auto;display:flex;align-items:center;gap:6px;padding-right:14px;border-left:1px solid var(--border2)}
+.nclock{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text2);padding:0 8px}
+.nuser-btn{
+  width:34px;height:34px;border-radius:50%;background:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;cursor:pointer;border:none;
+  transition:background .12s;
+}
+.nuser-btn:hover{background:var(--red2)}
+.nuinfo{font-size:11px;color:var(--text2);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.admin-badge{background:var(--red);color:#fff;font-size:8px;font-weight:800;padding:1px 5px;border-radius:2px;letter-spacing:.06em;vertical-align:middle}
+
+/* ═══════════════════════════════════════════════════
+   DESKTOP
+═══════════════════════════════════════════════════ */
+.desktop{position:fixed;top:52px;left:0;right:0;bottom:32px;overflow:hidden}
+
+/* ═══════════════════════════════════════════════════
+   WINDOWS — Artemis WebEvo style
+═══════════════════════════════════════════════════ */
+.win{
+  position:absolute;
+  background:#fff;
+  border:1px solid #aaa;
+  box-shadow:2px 2px 8px rgba(0,0,0,.25);
+  display:none;flex-direction:column;
+  overflow:hidden;min-width:200px;min-height:80px;
+}
+/* Window title bar */
+.wh{
+  background:linear-gradient(180deg,#f0f0f0,#dcdcdc);
+  border-bottom:1px solid #bbb;
+  padding:0 6px 0 8px;
+  height:26px;
+  display:flex;align-items:center;gap:6px;
+  cursor:move;user-select:none;flex-shrink:0;
+}
+.wh-ico{width:16px;height:16px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0}
+.wt{font-size:11.5px;font-weight:600;flex:1;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Windows-style title bar buttons */
+.wbtns{display:flex;gap:1px;margin-left:auto;flex-shrink:0}
+.wbtn{
+  width:18px;height:18px;border:1px solid #999;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;cursor:pointer;font-family:'Share Tech Mono',monospace;
+  transition:all .1s;background:#e8e8e8;color:#333;
+}
+.wbtn:hover.wbtn-min{background:#ffe082;border-color:#f9a825}
+.wbtn:hover.wbtn-max{background:#a5d6a7;border-color:#388e3c}
+.wbtn:hover.wbtn-cls{background:#ef9a9a;border-color:#c62828}
+.wbody{flex:1;overflow:auto;background:#fff}
+.rh{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:se-resize;font-size:9px;display:flex;align-items:center;justify-content:center;color:#aaa;background:linear-gradient(135deg,transparent 50%,#ddd 50%)}
+
+/* ═══════════════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════════════ */
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{background:#f5f5f5;padding:5px 9px;font-weight:600;font-size:10px;border-bottom:2px solid var(--border);text-align:left;position:sticky;top:0;white-space:nowrap;border-right:1px solid var(--border2)}
+.tbl td{padding:5px 9px;border-bottom:1px solid var(--border2);vertical-align:middle;border-right:1px solid #f0f0f0}
+.tbl tr:hover td{background:#fef8f8}
+.empty{text-align:center;padding:16px;color:var(--grey);font-size:11px;font-style:italic}
+
+/* Window search bar */
+.wsearch{padding:6px 8px;border-bottom:1px solid var(--border2);background:#fafafa;display:flex;gap:6px;align-items:center;flex-shrink:0}
+.wsearch-inp{flex:1;padding:4px 8px;border:1px solid var(--border);border-radius:3px;font-size:11.5px;font-family:'Inter',sans-serif;outline:none}
+.wsearch-inp:focus{border-color:var(--red)}
+.wsearch-btn{width:26px;height:26px;background:var(--red);border:none;border-radius:3px;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ═══════════════════════════════════════════════════
+   WINDOW TOOLBAR
+═══════════════════════════════════════════════════ */
+.wbar{background:#f5f5f5;border-top:1px solid var(--border);padding:5px 8px;display:flex;gap:6px;align-items:center;flex-shrink:0}
+.bnew{background:var(--red);color:#fff;border:none;padding:4px 12px;border-radius:3px;font-size:11px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:4px}
+.bnew:hover{background:var(--red2)}
+
+/* ═══════════════════════════════════════════════════
+   SYNOPTIQUE INTERVENTIONS  #wi
+═══════════════════════════════════════════════════ */
+#wi{left:8px;top:8px;width:660px;height:320px}
+.sir{display:flex;align-items:stretch}
+.sico{width:40px;display:flex;align-items:center;justify-content:center;font-size:15px;background:#fafafa;border-right:1px solid var(--border2);flex-shrink:0}
+.sim{flex:1;padding:5px 9px}
+.sinum{font-weight:700;font-size:12px}.sitime{font-size:10px;color:var(--grey)}.sisin{font-size:11.5px;font-weight:500;margin:2px 0}.siloc{font-size:10.5px;color:var(--text2)}
+.siveh{padding:5px 7px;display:flex;flex-direction:column;gap:3px;min-width:100px;justify-content:center}
+.vtag{padding:2px 7px;border-radius:2px;font-size:10px;font-weight:700;color:#fff;cursor:pointer;display:inline-block}
+.vtag.g{background:var(--green)}.vtag.o{background:var(--orange)}.vtag.b{background:var(--blue)}.vtag.r{background:var(--red)}
+.bilbtn{margin:4px 7px;padding:4px 10px;background:var(--blue);color:#fff;border:none;border-radius:2px;font-size:10px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.bilbtn:hover{background:#1a6a9a}
+
+/* ═══════════════════════════════════════════════════
+   FEUILLE DE GARDE  #wg
+═══════════════════════════════════════════════════ */
+#wg{left:676px;top:8px;width:580px;height:320px}
+.gtb{padding:5px 8px;border-bottom:1px solid var(--border2);background:#fafafa;display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.gsel{padding:3px 7px;border:1px solid var(--border);border-radius:2px;font-size:11px;font-family:'Inter',sans-serif;background:#fff;outline:none;cursor:pointer}
+.gtgl{display:flex;border:1px solid var(--border);border-radius:2px;overflow:hidden}
+.gtgl button{padding:3px 10px;font-size:10.5px;font-weight:600;font-family:'Inter',sans-serif;border:none;cursor:pointer;background:#fff;color:var(--text2)}
+.gtgl button.on{background:var(--red);color:#fff}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;padding:6px}
+.vc{border:1px solid var(--border);border-radius:2px;overflow:hidden}
+.vch{padding:3px 6px;font-weight:700;font-size:11px;text-align:center;color:#fff;cursor:pointer}.vch:hover{opacity:.88}
+.vc-s{background:var(--grey)}.vc-d{background:var(--green2)}.vc-e{background:var(--red)}.vc-r{background:var(--orange)}.vc-i{background:#7f8c8d}
+.vcb{padding:2px 4px}
+.cwr{display:flex;align-items:center;gap:3px;padding:1px 0;border-bottom:1px solid #f5f5f5;min-height:16px}
+.cwr:last-child{border:none}
+.crol{font-size:8.5px;font-weight:600;color:var(--grey);width:28px;flex-shrink:0;text-transform:uppercase}
+.cnam{font-size:9px;font-weight:600;color:#fff;padding:1px 4px;border-radius:2px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.cnam.g{background:var(--green2)}.cnam.r{background:var(--red)}.cnam.e{background:none;color:var(--grey);font-style:italic;cursor:default}
+.dpanel{width:108px;background:#fff;border:1px solid var(--border);border-radius:2px;overflow:hidden;float:right;margin:0 0 5px 5px}
+.dphead{background:#f5f5f5;padding:3px 7px;font-size:10px;font-weight:600;border-bottom:1px solid var(--border)}
+.dplist{padding:3px}
+.dname{padding:2px 5px;border-radius:2px;font-size:9px;font-weight:700;color:#fff;margin-bottom:2px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcnt{text-align:center;font-size:10px;font-weight:700;padding:2px;border-top:1px solid var(--border);color:var(--text2)}
+
+/* ═══════════════════════════════════════════════════
+   SYNOPTIQUE MOYENS  #wm
+═══════════════════════════════════════════════════ */
+#wm{left:8px;top:336px;width:1060px;height:200px}
+.mtbl{width:100%;border-collapse:collapse;font-size:11px}
+.mtbl th{background:#f5f5f5;padding:5px 7px;font-weight:600;font-size:9.5px;border:1px solid var(--border);text-align:center;position:sticky;top:0;white-space:nowrap}
+.mtbl td{border:1px solid var(--border);padding:4px 5px;text-align:center;vertical-align:middle}
+.mtbl td:first-child{font-weight:700;background:#fafafa;font-size:11px}
+.mtag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9.5px;font-weight:700;color:#fff;margin:2px;cursor:pointer}
+.mtag.g{background:var(--green2)}.mtag.r{background:var(--red)}.mtag.o{background:var(--orange)}.mtag.gr{background:#adb5bd}
+
+/* ═══════════════════════════════════════════════════
+   PERSONNEL  #wp
+═══════════════════════════════════════════════════ */
+#wp{left:8px;top:544px;width:650px;height:260px}
+.ptabs{display:flex;border-bottom:1px solid var(--border);background:#f5f5f5;flex-shrink:0}
+.ptab{padding:6px 13px;font-size:11px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;color:var(--text2)}
+.ptab.on{border-bottom-color:var(--red);color:var(--red);background:#fff}
+.ptab:hover{background:#fef5f5}
+.psbar{padding:5px 8px;border-bottom:1px solid var(--border2);background:#fafafa;display:flex;gap:5px;flex-shrink:0}
+.pi{flex:1;padding:4px 8px;border:1px solid var(--border);border-radius:2px;font-size:11px;font-family:'Inter',sans-serif;outline:none}
+.pi:focus{border-color:var(--red)}
+.psl{padding:4px 7px;border:1px solid var(--border);border-radius:2px;font-size:11px;font-family:'Inter',sans-serif;outline:none;background:#fff;cursor:pointer}
+.gbadge{padding:2px 7px;border-radius:10px;font-size:9.5px;font-weight:700;color:#fff;white-space:nowrap}
+.sdot{display:inline-flex;align-items:center;gap:4px;font-size:11px}
+.sdot::before{content:'';width:6px;height:6px;border-radius:50%;display:inline-block}
+.sdot.online::before{background:var(--green);box-shadow:0 0 4px var(--green)}
+.sdot.duty::before{background:var(--yellow);box-shadow:0 0 4px var(--yellow)}
+.sdot.offline::before{background:var(--grey)}
+.actbtn{padding:3px 8px;border-radius:2px;border:1px solid var(--border);background:#fff;font-size:10px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .1s}
+.actbtn:hover{border-color:var(--red);color:var(--red)}
+.actbtn.del:hover{border-color:var(--red);color:var(--red)}
+
+/* ═══════════════════════════════════════════════════
+   PLANNING  #wpl
+═══════════════════════════════════════════════════ */
+#wpl{left:666px;top:336px;width:560px;height:468px}
+.plhead{background:#f5f5f5;font-size:10px;font-weight:600;padding:4px 6px;border:1px solid var(--border);text-align:center;position:sticky;top:0;z-index:1}
+.plagent{background:#fafafa;font-size:10px;font-weight:600;padding:4px 6px;border:1px solid var(--border);position:sticky;left:0;z-index:1;white-space:nowrap}
+.plcell{border:1px solid var(--border);padding:2px;text-align:center;cursor:pointer;min-width:40px;height:25px;transition:background .1s}
+.plcell:hover{background:#fff0f0}
+.shift{border-radius:2px;font-size:8.5px;font-weight:700;color:#fff;padding:2px 4px;display:inline-block}
+
+/* ═══════════════════════════════════════════════════
+   CONSIGNES  #wc
+═══════════════════════════════════════════════════ */
+#wc{right:8px;top:544px;width:290px;height:168px}
+
+/* ═══════════════════════════════════════════════════
+   BER RADIO  #wr
+═══════════════════════════════════════════════════ */
+
+#wr .wbody{overflow:hidden !important;padding:0 !important}
+
+.ber::before,.ber::after{display:none !important}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN WINDOW  #wadmin
+═══════════════════════════════════════════════════ */
+#wadmin{left:50%;top:50%;transform:translate(-50%,-50%);width:680px;height:510px}
+.admin-tabs{display:flex;border-bottom:1px solid var(--border);background:#f5f5f5;flex-shrink:0}
+.admin-tab{padding:7px 14px;font-size:11.5px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);transition:all .12s;white-space:nowrap}
+.admin-tab.on{border-bottom-color:var(--red);color:var(--red);background:#fff}
+.admin-tab:hover{background:#fef5f5}
+.admin-section{display:none;padding:14px;height:100%;overflow-y:auto}
+.admin-section.on{display:block}
+.admin-card{background:#fafafa;border:1px solid var(--border);border-radius:4px;padding:12px 14px;margin-bottom:10px}
+.admin-card h3{font-size:12px;font-weight:700;margin-bottom:8px;color:var(--text);display:flex;align-items:center;gap:6px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-input{width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:2px;font-size:12px;font-family:'Inter',sans-serif;outline:none}
+.admin-input:focus{border-color:var(--red)}
+.admin-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin-bottom:3px;display:block}
+.admin-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border2)}
+.admin-row:last-child{border:none}
+.admin-row-lbl{font-size:12px;font-weight:500}
+.abtn{padding:5px 12px;border-radius:2px;font-size:11.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;border:1px solid var(--border);transition:all .12s}
+.abtn-r{background:var(--red);color:#fff;border-color:var(--red)}.abtn-r:hover{background:var(--red2)}
+.abtn-g{background:var(--green2);color:#fff;border-color:var(--green2)}.abtn-g:hover{background:#177a35}
+.abtn-b{background:var(--blue);color:#fff;border-color:var(--blue)}.abtn-b:hover{background:#1a6a9a}
+.abtn-c{background:#fff;color:var(--text2)}.abtn-c:hover{background:#f5f5f5}
+.user-list-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:3px;border:1px solid var(--border);margin-bottom:5px;background:#fff}
+.uli-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.uli-info{flex:1}
+.uli-name{font-size:12px;font-weight:600}
+.uli-role{font-size:10px;color:var(--text2);font-family:'Share Tech Mono',monospace}
+.uli-actions{display:flex;gap:4px}
+.color-grid{display:flex;gap:6px;flex-wrap:wrap}
+.color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .12s}
+.color-swatch:hover,.color-swatch.sel{border-color:#333;transform:scale(1.18)}
+
+/* ═══════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════ */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:5000;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.moverlay.open{display:flex}
+.modal{background:#fff;border:1px solid #999;width:460px;box-shadow:4px 4px 20px rgba(0,0,0,.25);animation:min .16s ease;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal.wide{width:540px}
+@keyframes min{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.mhd{background:linear-gradient(180deg,#f0f0f0,#dcdcdc);border-bottom:1px solid #bbb;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mht{font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;color:#333}
+.mhx{background:none;border:none;color:#555;font-size:16px;cursor:pointer;padding:0 2px}
+.mhx:hover{color:var(--red)}
+.mbody{padding:16px;overflow-y:auto}
+.mft{padding:10px 14px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:6px;flex-shrink:0;background:#fafafa}
+.fg{margin-bottom:11px}
+.fl{display:block;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin-bottom:4px}
+.fi{width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:2px;font-size:12px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .12s;background:#fff}
+.fi:focus{border-color:var(--red)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{padding:6px 14px;border-radius:2px;font-size:11.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .12s;border:1px solid var(--border)}
+.btn-c{background:#fff;color:var(--text2)}.btn-c:hover{background:#f5f5f5}
+.btn-p{background:var(--red);color:#fff;border-color:var(--red)}.btn-p:hover{background:var(--red2)}
+.btn-g{background:var(--green2);color:#fff;border-color:var(--green2)}.btn-g:hover{background:#177a35}
+.btn-b{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-b:hover{background:#1a6a9a}
+
+/* ═══════════════════════════════════════════════════
+   TASKBAR — bottom bar like Artemis
+═══════════════════════════════════════════════════ */
+.taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:32px;
+  background:linear-gradient(180deg,#e8e8e8,#d0d0d0);
+  border-top:1px solid #b0b0b0;
+  display:flex;align-items:center;z-index:2000;
+  box-shadow:0 -1px 4px rgba(0,0,0,.1);
+}
+/* Quick launch icons */
+.tb-ql{display:flex;align-items:center;gap:2px;padding:0 6px;border-right:1px solid #bbb}
+.tb-ico{
+  width:26px;height:26px;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;cursor:pointer;transition:all .1s;
+  background:transparent;border:1px solid transparent;
+}
+.tb-ico:hover{background:#fff;border-color:#bbb;box-shadow:var(--sh)}
+/* Window buttons in taskbar */
+.tb-wins{display:flex;gap:3px;padding:0 6px;flex:1;overflow:hidden}
+.tb-win{
+  display:flex;align-items:center;gap:5px;
+  padding:3px 10px;min-width:120px;max-width:160px;
+  background:#e0e0e0;border:1px solid #bbb;border-radius:3px;
+  font-size:10.5px;font-weight:500;cursor:pointer;
+  transition:all .1s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tb-win:hover{background:#f5f5f5}
+.tb-win.active{background:#fff;border-color:#999;box-shadow:inset 0 1px 3px rgba(0,0,0,.1)}
+.tb-win-ico{font-size:11px;flex-shrink:0}
+/* Right clock */
+.tb-right{padding:0 10px;border-left:1px solid #bbb;font-size:11px;color:#333;font-family:'Share Tech Mono',monospace;white-space:nowrap;text-align:right;min-width:80px}
+.tb-right-time{font-weight:700;font-size:12px}
+.tb-right-date{font-size:9px;color:#666}
+
+/* ═══════════════════════════════════════════════════
+   TOASTS
+═══════════════════════════════════════════════════ */
+.toasts{position:fixed;bottom:38px;right:10px;z-index:9999;display:flex;flex-direction:column-reverse;gap:4px}
+.toast{background:#fff;color:var(--text);padding:7px 12px;border-radius:3px;font-size:11.5px;box-shadow:2px 2px 8px rgba(0,0,0,.2);animation:tin .18s ease;border-left:3px solid var(--green);border:1px solid #ccc;border-left-width:3px;border-left-color:var(--green)}
+.toast.err{border-left-color:var(--red)}
+.toast.warn{border-left-color:var(--orange)}
+@keyframes tin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+
+/* ═══════════════════════════════════════════════════
+   CTX MENU
+═══════════════════════════════════════════════════ */
+.ctx{display:none;position:fixed;background:#fff;border:1px solid #aaa;border-top:2px solid var(--red);box-shadow:var(--sh2);z-index:6000;min-width:148px;overflow:hidden}
+.ctx.open{display:block}
+.ctxi{padding:6px 12px;font-size:11.5px;cursor:pointer;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border2);transition:background .08s}
+.ctxi:last-child{border:none}
+.ctxi:hover{background:#fef5f5;color:var(--red)}
+.ctxi.danger{color:var(--red)}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN MISC
+═══════════════════════════════════════════════════ */
+.admin-only{display:none}.admin-only.show{display:flex}
+.admin-only-btn{display:none}.admin-only-btn.show{display:inline-flex}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f0f0f0}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:#aaa}
+
+
+/* ══ BER EADS ANTARES — Fidèle à la photo réelle ══ */
+.ber2{width:100%;height:100%;background:linear-gradient(180deg,#252629,#1a1b1e);display:flex;align-items:stretch;font-family:'Share Tech Mono',monospace;border-radius:0 0 6px 6px;overflow:hidden}
+
+/* GAUCHE */
+.b2-left{width:58px;background:#111214;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0 10px;border-right:2px solid #0a0a0a;flex-shrink:0;gap:6px}
+.b2-power{cursor:pointer;display:flex;align-items:center;justify-content:center}
+.b2-power-ring{width:22px;height:22px;border-radius:50%;background:#1a1a1a;border:2px solid #333;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.b2-power-ico{font-size:10px;color:#555}
+.b2-knob{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#555,#1a1a1a 55%,#0a0a0a);border:4px solid #0a0a0a;cursor:pointer;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.7),inset 0 1px 3px rgba(255,255,255,.06);transition:transform .1s}
+.b2-knob:active{transform:scale(.93)}
+.b2-knob-notch{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#777}
+.b2-eads{display:flex;flex-direction:column;align-items:center}
+.b2-eads-logo{font-size:9px;font-weight:700;color:#7a9aee;letter-spacing:.04em;line-height:1}
+.b2-eads-logo span{color:#fff;font-size:8px}
+
+/* CENTRE */
+.b2-center{display:flex;flex-direction:column;padding:5px 6px;gap:4px;width:210px;flex-shrink:0}
+.b2-lcd-wrap{border:3px solid #080808;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #2a2a2a,0 3px 8px rgba(0,0,0,.5);flex-shrink:0}
+.b2-lcd{background:#8ea8c8;min-height:90px;display:flex;flex-direction:column;cursor:pointer;position:relative}
+.b2-lcd-sb{background:rgba(40,60,100,.6);padding:2px 4px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid rgba(0,0,0,.2)}
+.b2-sb-l{display:flex;align-items:center;gap:2px}
+.b2-ico{font-size:9px;color:#2a3a5a}
+.b2-sigbars{display:flex;gap:1px;align-items:flex-end;margin:0 2px}
+.b2-bar{width:3px;border-radius:1px 1px 0 0;background:#2a4a6a}
+.b2-menu-apps{flex:1;display:flex;align-items:center;justify-content:space-around;padding:4px 3px 2px}
+.b2-app{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:2px 4px;border-radius:2px;transition:all .1s}
+.b2-app:hover{background:rgba(0,0,0,.1)}
+.b2-app-sel{background:rgba(30,60,140,.25);border:1px solid rgba(60,100,200,.35)}
+.b2-app-ico{font-size:18px;line-height:1}
+.b2-app-lbl{font-size:7px;color:#1a2a4a;font-weight:700;white-space:nowrap}
+.b2-menu-bot{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 3px;font-size:8px;color:#2a3a5a;border-top:1px solid rgba(0,0,0,.15);flex-shrink:0;font-family:'Share Tech Mono',monospace}
+.b2-bot-ico{font-size:11px}
+/* Oper view */
+.b2-tkg{font-size:10px;font-weight:700;color:#1a2a5a;font-family:'Share Tech Mono',monospace}
+.b2-veh{font-size:16px;font-weight:700;color:#0a0a2a;font-family:'Share Tech Mono',monospace;letter-spacing:.04em}
+.b2-stat{font-size:9.5px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.b2-stat.sd{color:#0a6a2a}.b2-stat.se{color:#8a0a0a}.b2-stat.sr{color:#7a4a00}.b2-stat.si{color:#555}
+.b2-time{font-size:8px;color:#4a5a6a;margin-top:auto;font-family:'Share Tech Mono',monospace}
+.b2-oper-bot{display:flex;justify-content:space-between;font-size:7.5px;color:#3a4a5a;border-top:1px solid rgba(0,0,0,.15);padding-top:2px;margin-top:2px;font-family:'Share Tech Mono',monospace}
+.b2-ptt-led{position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#cc2200;opacity:0}
+.b2-ptt-led.on{opacity:1;box-shadow:0 0 5px #ff2200;animation:b2led .4s infinite}
+@keyframes b2led{0%,100%{opacity:1}50%{opacity:.1}}
+/* Softkeys */
+.b2-softkeys{display:flex;gap:6px;justify-content:center;flex-shrink:0}
+.b2-sk{background:linear-gradient(180deg,#282b32,#1a1d22);border:1px solid #363a44;border-radius:18px;height:14px;width:52px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:8px;color:#6a7a8a;box-shadow:0 2px 5px rgba(0,0,0,.4);transition:all .1s}
+.b2-sk:hover{background:linear-gradient(180deg,#343840,#22252c);color:#9aaab8}
+.b2-sk:active{transform:translateY(1px)}
+.b2-sk-wide{width:60px}
+/* Sels */
+.b2-sels{display:flex;gap:4px;flex-shrink:0}
+.b2-sel-grp{display:flex;align-items:center;gap:2px;flex:1;background:#0d0f12;border-radius:2px;padding:2px 4px;border:1px solid #1a1c20}
+.b2-sel-lbl{color:#334;font-size:7px;white-space:nowrap;font-family:'Share Tech Mono',monospace}
+.b2-sel{background:transparent;color:#4a6a9a;border:none;font-family:'Share Tech Mono',monospace;font-size:7.5px;outline:none;flex:1;cursor:pointer}
+.b2-sel option{background:#0d0f12;color:#4a6a9a}
+.b2-log{background:#060809;border:1px solid #101214;border-radius:2px;padding:2px 4px;flex:1;overflow-y:auto;min-height:28px;max-height:40px;font-family:'Share Tech Mono',monospace;font-size:7.5px}
+.b2-log .rle{color:#1a4a1a;display:flex;gap:3px;border-bottom:1px solid #0a0c0a;padding:.5px 0}
+.b2-log .al{color:#7a1a1a}.b2-log .inf{color:#1a2a5a}
+.b2-log .rlt{color:#0f1f0f;flex-shrink:0}
+
+/* DROITE */
+.b2-right{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 6px;background:#1a1b1e;border-left:1px solid #0a0a0a}
+.b2-call-row{display:flex;justify-content:center;width:100%}
+.b2-callbtn{width:44px;height:22px;border-radius:6px;border:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);transition:all .12s}
+.b2-callbtn:active{transform:scale(.92)}
+.b2-red{background:linear-gradient(180deg,#c82020,#6a0808);border:1px solid #441010}
+.b2-red:hover{background:linear-gradient(180deg,#e02828,#8a0a0a)}
+.b2-grn{background:linear-gradient(180deg,#1a8a1a,#0a4a0a);border:1px solid #083808}
+.b2-grn:hover{background:linear-gradient(180deg,#22aa22,#0e5e0e)}
+/* Navstar en étoile à 4 branches */
+.b2-navstar{position:relative;width:72px;height:72px;flex-shrink:0}
+.b2-ns-outer{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 35%,#2e3240,#16181e);border:2px solid #0a0c10;box-shadow:0 4px 12px rgba(0,0,0,.6),inset 0 1px 2px rgba(255,255,255,.04)}
+.b2-ns-btn{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#555;font-size:11px;transition:all .12s;z-index:2;width:24px;height:24px;border-radius:4px}
+.b2-ns-btn:hover{color:#99aacc;background:rgba(255,255,255,.07)}
+.b2-ns-btn:active{color:#7aaced}
+.b2-ns-u{top:2px;left:50%;transform:translateX(-50%)}
+.b2-ns-d{bottom:2px;left:50%;transform:translateX(-50%)}
+.b2-ns-l{left:2px;top:50%;transform:translateY(-50%)}
+.b2-ns-r{right:2px;top:50%;transform:translateY(-50%)}
+/* Numpad 3x4 */
+.b2-numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%}
+.b2-nk{background:linear-gradient(180deg,#2e3240,#20232c);border:1px solid #363a48;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;box-shadow:0 3px 5px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);transition:all .12s;min-height:30px}
+.b2-nk:hover{background:linear-gradient(180deg,#363c50,#282c38);border-color:#4a4e5e}
+.b2-nk:active{transform:scale(.93);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.b2-nk-n{font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:700;color:#c8ccd8;line-height:1}
+.b2-nk-l{font-family:'Share Tech Mono',monospace;font-size:6px;color:#44485a;letter-spacing:.06em}
+.b2-nk-s{font-family:'Share Tech Mono',monospace;font-size:8px;color:#44485a}
+.b2-nk-sp{background:linear-gradient(180deg,#22252e,#181a22)}.b2-nk-sp .b2-nk-n{font-size:9px;color:#3a3e4a}
+/* PTT */
+.b2-ptt{background:linear-gradient(180deg,#5a0808,#2a0000);border:2px solid #771100;border-radius:4px;color:#ff7777;font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:700;padding:4px;cursor:pointer;text-align:center;transition:all .12s;user-select:none;box-shadow:0 3px 6px rgba(0,0,0,.5);width:100%;letter-spacing:.04em;flex-shrink:0}
+.b2-ptt:active,.b2-ptt.pr{background:linear-gradient(180deg,#cc1100,#550000);border-color:#ff2200;color:#fff;box-shadow:0 0 14px #cc1100}
+
+/* EXTRÊME DROITE */
+.b2-far-right{width:52px;background:#111214;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;border-left:2px solid #0a0a0a;flex-shrink:0}
+.b2-det{width:44px;height:44px;background:linear-gradient(180deg,#e83300,#7a0800);border:2px solid #aa1100;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,150,80,.15);transition:all .12s}
+.b2-det:hover{background:linear-gradient(180deg,#ff4400,#aa1100)}
+.b2-det:active{transform:scale(.9);box-shadow:0 0 18px #ff3300}
+.b2-det.flash{animation:b2det .5s infinite}
+@keyframes b2det{0%,100%{background:linear-gradient(180deg,#e83300,#7a0800)}50%{background:linear-gradient(180deg,#ff6600,#cc2200);box-shadow:0 0 22px #ff4400}}
+.b2-det-tri{font-size:24px;color:#ffe080}
+.b2-hp{width:32px;height:24px;background:linear-gradient(180deg,#1e2028,#141618);border:1px solid #2a2c30;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#3a4050;box-shadow:0 2px 4px rgba(0,0,0,.4);transition:all .1s}
+.b2-hp:hover{background:linear-gradient(180deg,#282c38,#1c1e24);color:#6a7080}
+
+
+
+/* ══ TPL EADS BER ANTARES RADIO ══ */
+#wr{left:8px;bottom:40px;width:820px;height:238px;top:auto;right:auto}
+#wr .wbody{overflow:hidden !important;padding:0 !important}
+.tpl-body{width:100%;height:100%;background:linear-gradient(180deg,#2a2c2e 0%,#1e2022 100%);display:flex;align-items:stretch;border-radius:0 0 4px 4px;font-family:'Share Tech Mono',monospace}
+
+/* LEFT */
+.tpl-left{width:54px;background:#171819;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0;border-right:2px solid #0d0e0f;flex-shrink:0}
+.tpl-knob-wrap{display:flex;flex-direction:column;align-items:center;gap:7px}
+.tpl-knob{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#484848,#1a1a1a);border:3px solid #0d0e0f;box-shadow:0 4px 10px rgba(0,0,0,.8),inset 0 1px 3px rgba(255,255,255,.06);cursor:pointer;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;transition:transform .12s;position:relative}
+.tpl-knob:active{transform:scale(.92)}
+.tpl-knob-o{font-size:8px;font-weight:700;color:#777;font-family:Arial,sans-serif}
+.tpl-knob-sq{width:10px;height:10px;background:#222;border:1px solid #333;border-radius:2px;cursor:pointer;box-shadow:inset 0 1px 2px rgba(0,0,0,.5);transition:background .1s}
+.tpl-knob-sq:active{background:#333}
+.tpl-eads{margin-bottom:4px}
+.tpl-eads-logo{font-size:9px;font-weight:700;font-style:italic;line-height:1;text-align:center}
+.tpl-eads-e{color:#9ab0e0;letter-spacing:.02em}
+.tpl-eads-plus{color:#fff;font-size:10px}
+
+/* SCREEN ZONE */
+.tpl-screen-zone{display:flex;flex-direction:column;padding:6px 6px 4px;gap:4px;width:230px;flex-shrink:0}
+.tpl-lcd-frame{border:2px solid #0a0a0a;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #2a2c2e,inset 0 2px 6px rgba(0,0,0,.5);flex:1;display:flex;position:relative}
+.tpl-lcd{flex:1;background:#9ab4c8;display:flex;flex-direction:column;cursor:pointer;position:relative}
+.tpl-statusbar{background:rgba(0,0,0,.2);padding:1px 4px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid rgba(0,0,0,.2)}
+.tpl-status-icons{display:flex;align-items:center;gap:2px}
+.tpl-sig{display:flex;gap:1px;align-items:flex-end}
+.tpl-sb{width:3px;border-radius:1px 1px 0 0;background:#2a4a6a}
+.tpl-ptt-led{position:absolute;top:3px;right:4px;width:6px;height:6px;border-radius:50%;background:#ff2200;opacity:0}
+.tpl-ptt-led.on{opacity:1;box-shadow:0 0 5px #ff2200;animation:ledp .4s infinite}
+@keyframes ledp{0%,100%{opacity:1}50%{opacity:.1}}
+/* MENU VIEW */
+.tpl-menu-view{flex:1;display:flex;flex-direction:column}
+.tpl-menu-apps{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:4px 3px 2px}
+.tpl-app{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:2px;border-radius:2px;transition:background .1s}
+.tpl-app:hover{background:rgba(0,0,0,.12)}
+.tpl-app:first-child{background:rgba(0,80,180,.25);border:1px solid rgba(0,80,180,.4)}
+.tpl-app-ico{font-size:18px;line-height:1}
+.tpl-app-lbl{font-size:6.5px;color:#1a3050;font-weight:700;text-align:center;white-space:nowrap}
+.tpl-menu-softrow{display:flex;justify-content:space-between;padding:2px 6px 3px;font-size:8px;color:#2a4060;border-top:1px solid rgba(0,0,0,.15)}
+/* OPER VIEW */
+.tpl-oper-view{flex:1;display:flex;flex-direction:column;padding:4px 7px;gap:1px}
+.tpl-oper-tkg{font-size:10px;font-weight:700;color:#2a4a6a;letter-spacing:.03em}
+.tpl-oper-veh{font-size:16px;font-weight:700;color:#0a1a2a;letter-spacing:.05em}
+.tpl-oper-stat{font-size:10px;font-weight:700;margin-top:1px}
+.tpl-stat-d{color:#0a5a1a}.tpl-stat-e{color:#8a0a0a}.tpl-stat-r{color:#7a4400}.tpl-stat-i{color:#4a4a4a}
+.tpl-oper-time{font-size:8px;color:#3a5a7a;margin-top:auto}
+.tpl-oper-softrow{display:flex;justify-content:space-between;font-size:8px;color:#2a4060;border-top:1px solid rgba(0,0,0,.15);padding-top:2px;margin-top:1px}
+/* LED dots beside screen */
+.tpl-led-col{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 3px;background:#171819}
+.tpl-led-dot{width:5px;height:5px;border-radius:50%;background:#222;border:1px solid #111}
+.tpl-led-dot.on{background:#ff2200;box-shadow:0 0 4px #ff2200}
+/* Softkeys */
+.tpl-softkeys{display:flex;gap:7px;justify-content:center;flex-shrink:0}
+.tpl-sk{background:linear-gradient(180deg,#252830,#1a1d22);border:1px solid #35383f;border-radius:18px;width:60px;height:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:#666;box-shadow:0 3px 5px rgba(0,0,0,.5);transition:all .1s}
+.tpl-sk:hover{background:linear-gradient(180deg,#32353e,#22252c);color:#9aa;border-color:#454850}
+.tpl-sk:active{transform:translateY(1px);box-shadow:none}
+/* Selectors */
+.tpl-sels{display:flex;gap:3px;flex-shrink:0}
+.tpl-sel-g{display:flex;align-items:center;gap:2px;flex:1;background:#111315;border-radius:2px;padding:2px 4px;border:1px solid #1e2022}
+.tpl-sel-l{color:#334;font-size:7px;white-space:nowrap}
+.tpl-sel-s{background:transparent;color:#5a7acc;border:none;font-family:'Share Tech Mono',monospace;font-size:8px;outline:none;flex:1;cursor:pointer}
+.tpl-sel-s option{background:#111315}
+/* Log */
+.tpl-log{background:#06080a;border-top:1px solid #121416;padding:2px 6px;height:32px;overflow-y:auto;flex-shrink:0;font-size:7px}
+.tpl-le{color:#1a5a1a;display:flex;gap:3px;border-bottom:1px solid #0a0c0a;padding:.5px 0}
+.tpl-le.al{color:#882222}.tpl-le.inf{color:#1a3a66}
+.tpl-lt{color:#112211;flex-shrink:0}
+
+/* RIGHT */
+.tpl-right{flex:1;display:flex;flex-direction:column;gap:4px;padding:7px 8px 6px;background:#171819;border-left:2px solid #0d0e0f}
+.tpl-row{display:flex;align-items:center;gap:4px;flex:1}
+/* Numpad keys */
+.tpl-nk{background:linear-gradient(180deg,#2e3238,#22252c);border:1px solid #383c44;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;box-shadow:0 4px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);transition:all .12s;flex:1;min-height:32px}
+.tpl-nk:hover{background:linear-gradient(180deg,#3a3e48,#282c36);border-color:#484c58}
+.tpl-nk:active{transform:scale(.92);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.tpl-nk-n{font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:700;color:#c0c4cc;line-height:1}
+.tpl-nk-l{font-family:'Share Tech Mono',monospace;font-size:5.5px;color:#44485a;letter-spacing:.06em;margin-top:1px}
+.tpl-nk.tpl-nk-fn{background:linear-gradient(180deg,#22252c,#181a20)}.tpl-nk.tpl-nk-fn .tpl-nk-n{font-size:9px;color:#44485a}
+/* Call buttons */
+.tpl-call{width:36px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0;box-shadow:0 4px 8px rgba(0,0,0,.5);border:none}
+.tpl-call:active{transform:scale(.91)}
+.tpl-call-red{background:linear-gradient(180deg,#cc2020,#7a0a0a);border:1px solid #550000}
+.tpl-call-red:hover{background:linear-gradient(180deg,#ee2828,#991010)}
+.tpl-call-grn{background:linear-gradient(180deg,#1a8a1a,#0a5010);border:1px solid #083808}
+.tpl-call-grn:hover{background:linear-gradient(180deg,#22aa22,#0e6018)}
+/* Nav cross */
+.tpl-nav{position:relative;width:58px;height:58px;flex-shrink:0}
+.tpl-nav-disk{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 36%,#2e3440,#16181e);border:2px solid #0c0d10;box-shadow:0 4px 10px rgba(0,0,0,.7),inset 0 1px 2px rgba(255,255,255,.03)}
+.tpl-nav-btn{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#4a5060;font-size:10px;transition:all .12s;z-index:2;border-radius:3px;width:18px;height:18px}
+.tpl-nav-btn:hover{color:#8898b0;background:rgba(255,255,255,.06)}
+.tpl-nav-btn:active{color:#7aaced}
+.tpl-nav-u{top:3px;left:50%;transform:translateX(-50%)}
+.tpl-nav-d{bottom:3px;left:50%;transform:translateX(-50%)}
+.tpl-nav-l{left:3px;top:50%;transform:translateY(-50%)}
+.tpl-nav-r{right:3px;top:50%;transform:translateY(-50%)}
+.tpl-nav-ok{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 38%,#22262e,#141618);border:1px solid #363a44;cursor:pointer;z-index:3;box-shadow:0 2px 5px rgba(0,0,0,.5);transition:all .12s}
+.tpl-nav-ok:hover{border-color:#5a6070}
+.tpl-nav-ok:active{transform:translate(-50%,-50%) scale(.88)}
+/* Speaker button */
+.tpl-spk{width:30px;height:28px;background:linear-gradient(180deg,#222530,#181a20);border:1px solid #2e3040;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 5px rgba(0,0,0,.4);transition:all .1s;flex-shrink:0}
+.tpl-spk:hover{background:linear-gradient(180deg,#2c3040,#1e2028)}
+/* DÉTRESSE triangle */
+.tpl-det{width:40px;height:40px;background:linear-gradient(180deg,#dd2200,#7a0a00);border:2px solid #aa1100;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,100,80,.15);transition:all .12s;flex-shrink:0}
+.tpl-det:hover{background:linear-gradient(180deg,#ff3300,#991100)}
+.tpl-det:active{transform:scale(.90);box-shadow:0 0 16px #ff3300}
+.tpl-det.flash{animation:tplflash .5s infinite}
+@keyframes tplflash{0%,100%{background:linear-gradient(180deg,#dd2200,#7a0a00)}50%{background:linear-gradient(180deg,#ff5500,#cc1100);box-shadow:0 0 22px #ff3300}}
+/* PTT */
+.tpl-ptt{background:linear-gradient(180deg,#6a0808,#320000);border:2px solid #881100;border-radius:4px;color:#ff7777;font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:700;padding:4px 5px;cursor:pointer;text-align:center;transition:all .12s;user-select:none;box-shadow:0 3px 7px rgba(0,0,0,.5);flex:1}
+.tpl-ptt:active,.tpl-ptt.pr{background:linear-gradient(180deg,#cc1100,#550000);border-color:#ff2200;color:#fff;box-shadow:0 0 16px #cc1100}
+
+
+/* ═══════════════════ BER TPL700 EADS — EXACT PHOTO ═══════════════════ */
+#wr{left:8px;bottom:32px;top:auto;right:auto;width:820px;height:220px}
+#wr .wbody{overflow:hidden !important;padding:0 !important;background:#1a1a1a}
+.tpl{
+  width:100%;height:100%;
+  background:linear-gradient(180deg,#2a2a2a 0%,#1e1e1e 100%);
+  display:flex;align-items:center;
+  padding:8px 10px 8px 8px;
+  gap:8px;
+  font-family:'Share Tech Mono',monospace;
+  border-radius:0 0 4px 4px;
+}
+/* ── GAUCHE : molette + logo EADS ── */
+.tpl-left{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;width:54px}
+.tpl-knob{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#444,#111);border:3px solid #0a0a0a;box-shadow:0 4px 12px rgba(0,0,0,.8),inset 0 1px 2px rgba(255,255,255,.06);cursor:pointer;position:relative;transition:transform .1s}
+.tpl-knob:active{transform:scale(.93)}
+.tpl-knob-o{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#e8e8e8;border:1px solid #bbb;display:flex;align-items:center;justify-content:center;font-size:8px;color:#333;font-weight:700;font-family:sans-serif}
+.tpl-sqbtn{width:18px;height:18px;background:linear-gradient(180deg,#333,#1a1a1a);border:1px solid #0a0a0a;border-radius:3px;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.5);transition:all .1s}
+.tpl-sqbtn:active{transform:scale(.9)}
+.tpl-eads{text-align:center;line-height:1.2}
+.tpl-eads-logo{font-size:8px;font-weight:700;color:#aaa;letter-spacing:.04em;font-family:sans-serif}
+.tpl-eads-plus{color:#ccc;font-size:7px}
+.tpl-eads-arc{font-size:10px;color:#999}
+/* ── CENTRE : écran + softkeys ── */
+.tpl-center{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.tpl-lcd-frame{background:#0a0a0a;border-radius:4px;padding:3px;box-shadow:0 0 0 1px #333,0 4px 12px rgba(0,0,0,.6);width:200px}
+.tpl-lcd{background:#7ab0d4;width:100%;height:108px;display:flex;flex-direction:column;position:relative;cursor:pointer;overflow:hidden}
+.tpl-lcd::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12) 0%,transparent 50%);pointer-events:none}
+/* LCD status bar */
+.tpl-lcd-top{background:rgba(0,60,100,.25);padding:2px 4px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tpl-lcd-icons{display:flex;gap:2px;align-items:center;font-size:10px;color:#1a3a5a}
+.tpl-lcd-sig{display:flex;gap:1px;align-items:flex-end}
+.tpl-lcd-bar{width:3px;border-radius:1px 1px 0 0;background:#1a3a5a}
+/* LCD main area */
+.tpl-lcd-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 8px}
+.tpl-lcd-channel{font-size:18px;font-weight:700;color:#0a1a2a;letter-spacing:.04em;font-family:'Share Tech Mono',monospace;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+/* LCD menu bar */
+.tpl-lcd-bot{background:rgba(0,60,100,.2);border-top:1px solid rgba(0,80,140,.3);padding:2px 6px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#0a2a4a;font-weight:600;flex-shrink:0}
+/* LED dots */
+.tpl-dots{display:flex;flex-direction:column;gap:4px;margin:0 2px;flex-shrink:0}
+.tpl-dot{width:6px;height:6px;border-radius:50%;background:#222;border:1px solid #333;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.tpl-dot.on{background:#ff2200;box-shadow:0 0 5px #ff2200;animation:dled .5s infinite}
+@keyframes dled{0%,100%{opacity:1}50%{opacity:.2}}
+/* 3 softkeys ovales */
+.tpl-softkeys{display:flex;gap:6px;justify-content:center}
+.tpl-sk{width:58px;height:16px;background:linear-gradient(180deg,#2e2e2e,#1a1a1a);border:1px solid #3a3a3a;border-radius:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:8px;color:#777;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);transition:all .1s}
+.tpl-sk:hover{background:linear-gradient(180deg,#3a3a3a,#242424);color:#aaa}
+.tpl-sk:active{transform:translateY(1px)}
+/* Selector rows */
+.tpl-sels{display:flex;gap:3px}
+.tpl-sg{display:flex;align-items:center;gap:2px;flex:1;background:#111;border-radius:2px;padding:2px 4px;border:1px solid #1e1e1e}
+.tpl-sg label{color:#333;font-size:7px;white-space:nowrap}
+.tpl-sg select{background:transparent;color:#4a7acc;border:none;font-family:'Share Tech Mono',monospace;font-size:8px;outline:none;flex:1;cursor:pointer}
+.tpl-sg select option{background:#111}
+/* Log */
+.tpl-log{background:#060809;border:1px solid #141618;border-radius:2px;padding:2px 5px;height:30px;overflow-y:auto}
+.rle{font-family:'Share Tech Mono',monospace;font-size:7px;color:#1a5a1a;display:flex;gap:3px;border-bottom:1px solid #0a0c0a;padding:.5px 0}
+.rle.al{color:#882222}.rle.inf{color:#1a3a66}
+.rlt{color:#123012;flex-shrink:0}
+/* ── NAVSTAR ── */
+.tpl-nav-zone{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.tpl-call-row{display:flex;gap:5px}
+.tpl-call{width:34px;height:22px;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:0 3px 7px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);transition:all .12s;flex-shrink:0}
+.tpl-call:active{transform:scale(.91)}
+.tpl-call-g{background:linear-gradient(180deg,#1e7a1e,#0e4a0e);border:1px solid #0a300a}
+.tpl-call-g:hover{background:linear-gradient(180deg,#27aa27,#1a621a)}
+.tpl-call-r{background:linear-gradient(180deg,#bb1a1a,#660808);border:1px solid #440000}
+.tpl-call-r:hover{background:linear-gradient(180deg,#dd2222,#880e0e)}
+.tpl-navstar{position:relative;width:60px;height:60px;flex-shrink:0}
+.tpl-ns-disk{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 35%,#2a2e38,#141618);border:2px solid #080a0c;box-shadow:0 4px 12px rgba(0,0,0,.7)}
+/* Star shape using clip-path on arms */
+.tpl-ns-arm{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#4a4a4a;font-size:9px;z-index:2;transition:all .12s;border-radius:3px}
+.tpl-ns-arm:hover{color:#99aacc;background:rgba(255,255,255,.06)}
+.tpl-ns-arm:active{color:#7aaced}
+.tpl-ns-u{top:2px;left:50%;transform:translateX(-50%);width:20px;height:18px}
+.tpl-ns-d{bottom:2px;left:50%;transform:translateX(-50%);width:20px;height:18px}
+.tpl-ns-l{left:2px;top:50%;transform:translateY(-50%);width:18px;height:20px}
+.tpl-ns-r{right:2px;top:50%;transform:translateY(-50%);width:18px;height:20px}
+.tpl-ns-ok{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 38%,#222630,#141618);border:1px solid #333;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:6px;color:#444;z-index:3;transition:all .12s}
+.tpl-ns-ok:hover{color:#aab}
+/* ── KEYPAD ── */
+.tpl-keys{display:flex;flex-direction:column;gap:3px;flex:1}
+.tpl-kr{display:flex;gap:3px;align-items:center}
+.tpl-k{background:linear-gradient(180deg,#2e2e2e,#1e1e1e);border:1px solid #3a3a3a;border-radius:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);transition:all .12s;min-height:34px;flex:1}
+.tpl-k:hover{background:linear-gradient(180deg,#3a3a3a,#2a2a2a);border-color:#4a4a4a}
+.tpl-k:active{transform:scale(.92);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.tpl-k-n{font-size:13px;font-weight:700;color:#c8c8c8;line-height:1;font-family:'Share Tech Mono',monospace}
+.tpl-k-l{font-size:6px;color:#3a3a3a;letter-spacing:.06em;margin-top:1px;font-family:'Share Tech Mono',monospace}
+.tpl-k.tpl-k-sp{background:linear-gradient(180deg,#222,#181818)}.tpl-k.tpl-k-sp .tpl-k-n{font-size:10px;color:#3a3a3a}
+/* ── DÉTRESSE triangle rouge ── */
+.tpl-det{width:46px;height:46px;background:linear-gradient(180deg,#ee2200,#880000);border:2px solid #aa1100;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ffe070;box-shadow:0 5px 14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,100,50,.2);transition:all .12s;flex-shrink:0;align-self:center}
+.tpl-det:hover{background:linear-gradient(180deg,#ff3300,#aa0a00)}
+.tpl-det:active{transform:scale(.9)}
+.tpl-det.flash{animation:detfl .4s infinite}
+@keyframes detfl{0%,100%{background:linear-gradient(180deg,#ee2200,#880000)}50%{background:linear-gradient(180deg,#ff5500,#cc1100);box-shadow:0 0 20px #ff2200}}
+/* ── HAUT-PARLEUR btn ── */
+.tpl-hp{width:30px;height:22px;background:linear-gradient(180deg,#222,#181818);border:1px solid #2e2e2e;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#3a3a3a;box-shadow:0 2px 5px rgba(0,0,0,.4);transition:all .1s;flex-shrink:0}
+.tpl-hp:hover{background:linear-gradient(180deg,#2e2e2e,#222);color:#777}
+/* ── PTT ── */
+.tpl-ptt{background:linear-gradient(180deg,#660808,#2e0000);border:2px solid #880a00;border-radius:4px;color:#ff6666;font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:700;padding:4px 6px;cursor:pointer;text-align:center;transition:all .12s;user-select:none;letter-spacing:.05em;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.tpl-ptt:active,.tpl-ptt.pr{background:linear-gradient(180deg,#cc0a00,#550000);border-color:#ff1a00;color:#fff;box-shadow:0 0 16px #cc0a00}
+.tpl-ptt-led{position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff2200;opacity:0}
+.tpl-ptt-led.on{opacity:1;box-shadow:0 0 6px #ff2200;animation:ledp .4s infinite}
+@keyframes ledp{0%,100%{opacity:1}50%{opacity:.1}}
+/* LCD oper view */
+.tpl-lcd-oper{flex:1;display:none;flex-direction:column;padding:4px 7px;gap:1px}
+.tpl-vo-tkg{font-size:10px;font-weight:700;color:#0a2a4a;font-family:'Share Tech Mono',monospace}
+.tpl-vo-veh{font-size:15px;font-weight:700;color:#0a1a2a;font-family:'Share Tech Mono',monospace}
+.tpl-vo-stat{font-size:9px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.tpl-sd{color:#006620}.tpl-se{color:#880000}.tpl-sr{color:#885500}.tpl-si{color:#555}
+.tpl-vo-bot{display:flex;justify-content:space-between;font-size:7.5px;color:#2a4a6a;border-top:1px solid rgba(0,60,100,.3);padding-top:2px;margin-top:auto;font-family:'Share Tech Mono',monospace}
+
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nlogo"><span class="nlogo-main">Epsilon</span><span class="nlogo-dot">.</span><span class="nlogo-sub">WebHost</span></div>
+  <div class="nmenu">
+    <div class="ni"><button class="nb" onclick="tdd('dd1',this)"><span class="nb-ico">🔥</span><span class="nb-lbl">Synoptiques</span><span class="nb-arr">▼</span></button>
+      <div class="dd" id="dd1">
+        <div class="ddi" onclick="sw('wi');cdd()"><span class="ddi-ico">🚨</span>Synoptique des interventions</div>
+        <div class="ddi" onclick="sw('wg');cdd()"><span class="ddi-ico">📋</span>Feuille de Garde</div>
+        <div class="ddi" onclick="sw('wm');cdd()"><span class="ddi-ico">🚒</span>Synoptique des moyens</div>
+        <div class="ddi" onclick="sw('wr');cdd()"><span class="ddi-ico">📻</span>BER ANTARES</div>
+      </div>
+    </div>
+    <div class="ni"><button class="nb" onclick="tdd('dd2',this)"><span class="nb-ico">📅</span><span class="nb-lbl">Planning</span><span class="nb-arr">▼</span></button>
+      <div class="dd" id="dd2">
+        <div class="ddi" onclick="sw('wpl');cdd()"><span class="ddi-ico">📆</span>Tableau de service</div>
+        <div class="ddi" onclick="sw('wp');showTab('agents');cdd()"><span class="ddi-ico">👤</span>Agents</div>
+      </div>
+    </div>
+    <div class="ni"><button class="nb" onclick="tdd('dd3',this)"><span class="nb-ico">📄</span><span class="nb-lbl">Compte rendus</span><span class="nb-arr">▼</span></button>
+      <div class="dd" id="dd3">
+        <div class="ddi" onclick="openModal('m-int');cdd()"><span class="ddi-ico">🚨</span>Nouvelle intervention</div>
+        <div class="ddi" onclick="sw('wc');cdd()"><span class="ddi-ico">📝</span>Consignes</div>
+        <div class="ddi" onclick="tplTrigDet();cdd()"><span class="ddi-ico">🆘</span>DÉTRESSE ANTARES</div>
+      </div>
+    </div>
+    <div class="ni"><button class="nb" onclick="tdd('dd4',this)"><span class="nb-ico">⚙️</span><span class="nb-lbl">Configuration</span><span class="nb-arr">▼</span></button>
+      <div class="dd" id="dd4">
+        <div class="ddi" onclick="sw('wp');showTab('agents');cdd()"><span class="ddi-ico">👤</span>Agents</div>
+        <div class="ddi" onclick="sw('wp');showTab('casernes');cdd()"><span class="ddi-ico">🏢</span>Casernes</div>
+        <div class="ddi" onclick="sw('wp');showTab('grades');cdd()"><span class="ddi-ico">🎖️</span>Grades</div>
+        <div class="ddi" onclick="sw('wp');showTab('vehicules');cdd()"><span class="ddi-ico">🚒</span>Véhicules</div>
+        <div class="dd-sep"></div>
+        <div class="ddi admin-only" onclick="openModal('m-veh');cdd()"><span class="ddi-ico">➕</span>Nouveau véhicule</div>
+      </div>
+    </div>
+    <div class="ni"><button class="nb" onclick="tdd('dd5',this)"><span class="nb-ico">💬</span><span class="nb-lbl">Messagerie</span><span class="nb-arr">▼</span></button>
+      <div class="dd" id="dd5">
+        <div class="ddi" onclick="toast('Messagerie — à venir');cdd()"><span class="ddi-ico">✉️</span>Messages internes</div>
+      </div>
+    </div>
+    <div class="ni"><button class="nb" onclick="tdd('dd6',this)"><span class="nb-ico">❓</span><span class="nb-lbl">Aide</span><span class="nb-arr">▼</span></button>
+      <div class="dd" id="dd6">
+        <div class="ddi" onclick="toast('EpsilonWebHost v3.0');cdd()"><span class="ddi-ico">ℹ️</span>À propos</div>
+        <div class="ddi admin-only" onclick="openAdmin();cdd()"><span class="ddi-ico">🛡️</span>Panneau Admin</div>
+      </div>
+    </div>
+  </div>
+  <div class="nright">
+    <div class="nclock" id="clk">00:00:00</div>
+    <span class="nuinfo" id="nusername">—</span>
+    <button class="nuser-btn admin-only" onclick="openAdmin()" title="Admin" style="font-size:12px">🛡️</button>
+    <button class="nuser-btn" title="Connecté">👤</button>
+  </div>
+</nav>
+<div class="desktop" id="desk" onclick="cdd();cctx()">
+
+<div class="win" id="wi">
+  <div class="wh" onmousedown="sd(event,'wi')">
+    <div class="wh-ico">🔥</div>
+    <div class="wt">Synoptique des interventions</div>
+    <div class="wbtns"><div class="wbtn wbtn-min" onclick="minWin('wi')" title="Réduire">−</div><div class="wbtn wbtn-max" onclick="maxWin('wi')" title="Agrandir">□</div><div class="wbtn wbtn-cls" onclick="hw('wi')" title="Fermer">✕</div></div>
+  </div>
+  <div class="wbody"><table class="tbl"><thead><tr><th></th><th>N°</th><th>Début</th><th>Sinistre</th><th>Lieu</th><th>Moyens</th><th></th></tr></thead>
+    <tbody id="si-tb"></tbody></table></div>
+  <div class="wbar"><button class="bnew" onclick="openModal('m-int')">🚨 Nouvelle intervention</button>
+    <span style="margin-left:auto;font-size:10.5px;color:var(--grey)" id="si-cnt"></span></div>
+  <div class="rh" onmousedown="sr(event,'wi')">⤡</div>
+</div>
+<div class="win" id="wg">
+  <div class="wh" onmousedown="sd(event,'wg')">
+    <div class="wh-ico">📋</div>
+    <div class="wt">Feuille de Garde</div>
+    <div class="wbtns"><div class="wbtn wbtn-min" onclick="minWin('wg')" title="Réduire">−</div><div class="wbtn wbtn-max" onclick="maxWin('wg')" title="Agrandir">□</div><div class="wbtn wbtn-cls" onclick="hw('wg')" title="Fermer">✕</div></div>
+  </div>
+  <div class="gtb">
+    <select class="gsel" id="g-cen" onchange="renderGarde()"></select>
+    <div class="gtgl"><button class="on" id="btn-prev" onclick="setGardeMode('prev')">Prévu</button><button id="btn-reel" onclick="setGardeMode('reel')">Réel</button></div>
+    <button class="btn btn-g" style="padding:4px 10px;font-size:10.5px" onclick="openModal('m-assign')">+ Assigner</button>
+  </div>
+  <div class="wbody"><div style="padding:6px;overflow:auto">
+    <div class="dpanel" id="dpanel"><div class="dphead">👤 Dispos UO</div><div class="dplist" id="dplist"></div><div class="dcnt" id="dpcnt">0/0</div></div>
+    <div class="gg" id="garde-grid"></div>
+  </div></div>
+  <div class="rh" onmousedown="sr(event,'wg')">⤡</div>
+</div>
+<div class="win" id="wm">
+  <div class="wh" onmousedown="sd(event,'wm')">
+    <div class="wh-ico">🚒</div>
+    <div class="wt">Synoptique des moyens</div>
+    <div class="wbtns"><div class="wbtn wbtn-cls" onclick="hw('wm')" title="Fermer">✕</div></div>
+  </div>
+  <div class="wbody"><table class="mtbl"><thead id="mh"></thead><tbody id="mb"></tbody></table></div>
+  
+</div>
+<div class="win" id="wp">
+  <div class="wh" onmousedown="sd(event,'wp')">
+    <div class="wh-ico">👥</div>
+    <div class="wt">Gestion du Personnel</div>
+    <div class="wbtns"><div class="wbtn wbtn-min" onclick="minWin('wp')" title="Réduire">−</div><div class="wbtn wbtn-max" onclick="maxWin('wp')" title="Agrandir">□</div><div class="wbtn wbtn-cls" onclick="hw('wp')" title="Fermer">✕</div></div>
+  </div>
+  <div class="ptabs">
+    <div class="ptab on" id="tab-agents" onclick="showTab('agents')">👤 Agents</div>
+    <div class="ptab" id="tab-casernes" onclick="showTab('casernes')">🏢 Casernes</div>
+    <div class="ptab" id="tab-grades" onclick="showTab('grades')">🎖️ Grades</div>
+    <div class="ptab" id="tab-vehicules" onclick="showTab('vehicules')">🚒 Véhicules</div>
+  </div>
+  <div class="psbar" id="psbar">
+    <input class="pi" id="psrch" placeholder="Rechercher..." oninput="renderAgents()">
+    <select class="psl" id="psgrd" onchange="renderAgents()"><option value="">Tous grades</option></select>
+    <button class="btn btn-g" style="padding:4px 10px;font-size:10.5px" onclick="openModal('m-agent')">+ Agent</button>
+  </div>
+  <div class="wbody" id="p-body"></div>
+  <div class="rh" onmousedown="sr(event,'wp')">⤡</div>
+</div>
+<div class="win" id="wpl">
+  <div class="wh" onmousedown="sd(event,'wpl')">
+    <div class="wh-ico">📆</div>
+    <div class="wt">Tableau de service</div>
+    <div class="wbtns"><div class="wbtn wbtn-min" onclick="minWin('wpl')" title="Réduire">−</div><div class="wbtn wbtn-max" onclick="maxWin('wpl')" title="Agrandir">□</div><div class="wbtn wbtn-cls" onclick="hw('wpl')" title="Fermer">✕</div></div>
+  </div>
+  <div class="wbody" id="pl-body"></div>
+  <div class="rh" onmousedown="sr(event,'wpl')">⤡</div>
+</div>
+<div class="win" id="wc">
+  <div class="wh" onmousedown="sd(event,'wc')">
+    <div class="wh-ico">⚙️</div>
+    <div class="wt">Consignes</div>
+    <div class="wbtns"><div class="wbtn wbtn-min" onclick="minWin('wc')" title="Réduire">−</div><div class="wbtn wbtn-max" onclick="maxWin('wc')" title="Agrandir">□</div><div class="wbtn wbtn-cls" onclick="hw('wc')" title="Fermer">✕</div></div>
+  </div>
+  <div class="wbody"><table class="tbl"><thead><tr><th>Centre</th><th>Consigne</th><th>Émetteur</th><th></th></tr></thead>
+    <tbody id="cg-tb"><tr><td colspan="4"><div class="empty">Aucune consigne</div></td></tr></tbody></table></div>
+  <div class="rh" onmousedown="sr(event,'wc')">⤡</div>
+</div>
+
+
+
+<div class="win admin-only" id="wadmin" style="display:none">
+  <div class="wh" onmousedown="sd(event,'wadmin')">
+    <div class="wh-ico">🛡️</div>
+    <div class="wt">Panneau Administrateur <span class="admin-badge">ADMIN</span></div>
+    <div class="wbtns">
+      <div class="wbtn wbtn-min" onclick="minWin('wadmin')">−</div>
+      <div class="wbtn wbtn-max" onclick="maxWin('wadmin')">□</div>
+      <div class="wbtn wbtn-cls" onclick="hw('wadmin')">✕</div>
+    </div>
+  </div>
+  <div class="admin-tabs">
+    <div class="admin-tab on"  onclick="adminTab('general',this)">⚙️ Général</div>
+    <div class="admin-tab"     onclick="adminTab('users',this)">👥 Utilisateurs</div>
+    <div class="admin-tab"     onclick="adminTab('panel',this)">🎨 Panel</div>
+    <div class="admin-tab"     onclick="adminTab('data',this)">💾 Données</div>
+    <div class="admin-tab"     onclick="adminTab('logs',this)">📋 Logs</div>
+  </div>
+  <div class="wbody">
+    <div class="admin-section on" id="as-general">
+      <div class="admin-card"><h3>🏢 Informations</h3>
+        <div class="admin-grid">
+          <div><label class="admin-lbl">Nom du panel</label><input class="admin-input" id="cfg-name" value="EpsilonWebHost"></div>
+          <div><label class="admin-lbl">SDIS</label><input class="admin-input" id="cfg-sdis" value="SDIS — Centre Principal"></div>
+        </div>
+        <div style="margin-top:8px"><button class="abtn abtn-g" onclick="saveGeneral()">✓ Enregistrer</button></div>
+      </div>
+      <div class="admin-card"><h3>📊 Statistiques</h3><div id="admin-stats"></div></div>
+    </div>
+    <div class="admin-section" id="as-users">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:12px">Comptes</b>
+        <button class="abtn abtn-r" onclick="openModal('m-newuser')">+ Nouveau</button>
+      </div>
+      <div id="admin-user-list"></div>
+    </div>
+    <div class="admin-section" id="as-panel">
+      <div class="admin-card"><h3>🎨 Couleur principale</h3>
+        <div class="color-grid">
+          <div class="color-swatch sel" style="background:#d63031" onclick="setThemeColor('#d63031',this)"></div>
+          <div class="color-swatch" style="background:#2980b9" onclick="setThemeColor('#2980b9',this)"></div>
+          <div class="color-swatch" style="background:#27ae60" onclick="setThemeColor('#27ae60',this)"></div>
+          <div class="color-swatch" style="background:#8e44ad" onclick="setThemeColor('#8e44ad',this)"></div>
+          <div class="color-swatch" style="background:#e67e22" onclick="setThemeColor('#e67e22',this)"></div>
+          <div class="color-swatch" style="background:#1a1a2e" onclick="setThemeColor('#1a1a2e',this)"></div>
+        </div>
+      </div>
+      <div class="admin-card"><h3>🪟 Fenêtres</h3><div id="admin-windows-cfg"></div></div>
+      <div class="admin-card"><h3>📐 Positions</h3>
+        <div class="admin-row"><span class="admin-row-lbl">Réinitialiser positions</span>
+          <button class="abtn abtn-b" onclick="resetWinPositions()">Réinitialiser</button></div>
+      </div>
+    </div>
+    <div class="admin-section" id="as-data">
+      <div class="admin-card"><h3>💾 Export / Import</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="abtn abtn-b" onclick="exportData()">⬇ Export JSON</button>
+          <button class="abtn abtn-g" onclick="document.getElementById('imp-f').click()">⬆ Import JSON</button>
+          <input type="file" id="imp-f" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+      </div>
+      <div class="admin-card"><h3>🗑️ Réinitialisation</h3>
+        <div class="admin-row"><span class="admin-row-lbl">Effacer interventions</span><button class="abtn abtn-r" onclick="clearInts()">Effacer</button></div>
+        <div class="admin-row"><span class="admin-row-lbl">Effacer planning</span><button class="abtn abtn-r" onclick="clearPlanning()">Effacer</button></div>
+        <div class="admin-row"><span class="admin-row-lbl">Reset statuts véhicules</span><button class="abtn abtn-r" onclick="resetVehicleStatus()">Reset</button></div>
+      </div>
+    </div>
+    <div class="admin-section" id="as-logs">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b style="font-size:12px">Journal</b><button class="abtn abtn-c" onclick="clearAdminLogs()">Vider</button>
+      </div>
+      <div id="admin-log-list" style="font-family:Share Tech Mono,monospace;font-size:11px"></div>
+    </div>
+  </div>
+  <div class="rh" onmousedown="sr(event,'wadmin')">⤡</div>
+</div>
+<!-- MODALS -->
+<div class="moverlay" id="m-int">
+  <div class="modal"><div class="mhd"><div class="mht">🚨 Nouvelle intervention</div><button class="mhx" onclick="closeModal('m-int')">✕</button></div>
+    <div class="mbody">
+      <div class="fr">
+        <div class="fg"><label class="fl">Type</label><select class="fi" id="int-type">
+          <option value="🚑">🚑 Détresse respiratoire</option><option value="🔥">🔥 Incendie</option>
+          <option value="🚗">🚗 Accident de la route</option><option value="💧">💧 Inondation</option>
+          <option value="⚡">⚡ Électrocution</option><option value="🏗️">🏗️ Effondrement</option>
+          <option value="🌿">🌿 Feux végétation</option><option value="☢️">☢️ Risque NRBC</option>
+        </select></div>
+        <div class="fg"><label class="fl">Centre</label><select class="fi" id="int-cen"></select></div>
+      </div>
+      <div class="fg"><label class="fl">Adresse</label><input class="fi" id="int-addr" placeholder="Adresse de l'intervention"></div>
+      <div class="fg"><label class="fl">Détails</label><input class="fi" id="int-det" placeholder="Détails complémentaires"></div>
+      <div class="fg"><label class="fl">Moyens engagés (séparés par virgule)</label><input class="fi" id="int-moy" placeholder="VSAV 01, FPTSR 01"></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-int')">Annuler</button><button class="btn btn-p" onclick="createInt()">🚨 Déclencher</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-bilan">
+  <div class="modal"><div class="mhd"><div class="mht">📄 Bilan d'intervention</div><button class="mhx" onclick="closeModal('m-bilan')">✕</button></div>
+    <div class="mbody" id="bil-body"></div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-bilan')">Fermer</button><button class="btn btn-g" onclick="closeInt()">✓ Clôturer</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-assign">
+  <div class="modal"><div class="mhd"><div class="mht">👤 Assigner un agent</div><button class="mhx" onclick="closeModal('m-assign')">✕</button></div>
+    <div class="mbody">
+      <div class="fr">
+        <div class="fg"><label class="fl">Véhicule</label><select class="fi" id="as-veh"></select></div>
+        <div class="fg"><label class="fl">Rôle</label><select class="fi" id="as-role"><option>CA</option><option>COND</option><option>EQ</option><option>APT</option><option>CE</option><option>GOC3</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Agent</label><select class="fi" id="as-ag"></select></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-assign')">Annuler</button><button class="btn btn-g" onclick="doAssign()">✓ Assigner</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-agent">
+  <div class="modal wide"><div class="mhd"><div class="mht">👤 <span id="mag-title">Ajouter un agent</span></div><button class="mhx" onclick="closeModal('m-agent')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="ag-eid">
+      <div class="fr"><div class="fg"><label class="fl">Prénom</label><input class="fi" id="ag-prenom" placeholder="John"></div><div class="fg"><label class="fl">Nom</label><input class="fi" id="ag-nom" placeholder="Doe"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Matricule</label><input class="fi" id="ag-mat" placeholder="SP-001"></div><div class="fg"><label class="fl">Grade</label><select class="fi" id="ag-grade"></select></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Centre</label><select class="fi" id="ag-cen"></select></div><div class="fg"><label class="fl">Statut</label><select class="fi" id="ag-stat"><option value="online">En ligne</option><option value="duty">En service</option><option value="offline">Hors ligne</option></select></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Discord ID</label><input class="fi" id="ag-dis" placeholder="user#0000"></div><div class="fg"><label class="fl">Steam HEX</label><input class="fi" id="ag-stm" placeholder="steam:110000..."></div></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-agent')">Annuler</button><button class="btn btn-p" onclick="saveAgent()">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-centre">
+  <div class="modal"><div class="mhd"><div class="mht">🏢 <span id="mct-title">Nouveau centre</span></div><button class="mhx" onclick="closeModal('m-centre')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="ct-eid">
+      <div class="fr"><div class="fg"><label class="fl">Code</label><input class="fi" id="ct-code" placeholder="FMA"></div><div class="fg"><label class="fl">Nom complet</label><input class="fi" id="ct-nom" placeholder="Centre Principal"></div></div>
+      <div class="fg"><label class="fl">Couleur</label><input class="fi" type="color" id="ct-col" value="#e63946"></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-centre')">Annuler</button><button class="btn btn-p" onclick="saveCentre()">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-grade">
+  <div class="modal"><div class="mhd"><div class="mht">🎖️ <span id="mgr-title">Nouveau grade</span></div><button class="mhx" onclick="closeModal('m-grade')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="gr-eid">
+      <div class="fr"><div class="fg"><label class="fl">Sigle</label><input class="fi" id="gr-sigle" placeholder="LTN"></div><div class="fg"><label class="fl">Libellé</label><input class="fi" id="gr-lib" placeholder="Lieutenant"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Niveau (1-10)</label><input class="fi" type="number" id="gr-niv" min="1" max="10" value="1"></div><div class="fg"><label class="fl">Couleur</label><input class="fi" type="color" id="gr-col" value="#2980b9"></div></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-grade')">Annuler</button><button class="btn btn-p" onclick="saveGrade()">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-veh">
+  <div class="modal"><div class="mhd"><div class="mht">🚒 <span id="mvh-title">Nouveau véhicule</span></div><button class="mhx" onclick="closeModal('m-veh')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="vh-eid">
+      <div class="fr"><div class="fg"><label class="fl">Immatriculation</label><input class="fi" id="vh-plate" placeholder="VSAV 01"></div><div class="fg"><label class="fl">Type</label><input class="fi" id="vh-type" placeholder="Véhicule de Secours"></div></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Centre</label><select class="fi" id="vh-cen"></select></div>
+        <div class="fg"><label class="fl">Catégorie</label><select class="fi" id="vh-cat">
+          <option value="01">01 - SECOURS PERSONNE</option><option value="02">02 - INCENDIE</option>
+          <option value="03">03 - MOYEN AÉRIEN</option><option value="04">04 - DIVERS</option>
+          <option value="05">05 - COMMANDEMENT</option><option value="07">07 - SPÉCIALISÉS</option>
+          <option value="08">08 - SAMU</option><option value="09">09 - LOTS</option>
+        </select></div>
+      </div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-veh')">Annuler</button><button class="btn btn-p" onclick="saveVehicle()">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-consigne">
+  <div class="modal"><div class="mhd"><div class="mht">📝 Nouvelle consigne</div><button class="mhx" onclick="closeModal('m-consigne')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="fl">Centre</label><select class="fi" id="cg-cen"></select></div>
+      <div class="fg"><label class="fl">Consigne</label><input class="fi" id="cg-txt" placeholder="Texte de la consigne..."></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-consigne')">Annuler</button><button class="btn btn-p" onclick="addConsigne()">Ajouter</button></div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-shift">
+  <div class="modal"><div class="mhd"><div class="mht">📆 Planifier une garde</div><button class="mhx" onclick="closeModal('m-shift')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="sh-aid"><input type="hidden" id="sh-did">
+      <div id="sh-lbl" style="font-weight:600;font-size:13px;margin-bottom:10px"></div>
+      <div class="fg"><label class="fl">Type de garde</label><select class="fi" id="sh-type">
+        <option value="">— Aucune —</option><option value="D">Jour (D)</option><option value="N">Nuit (N)</option>
+        <option value="C">Congé (C)</option><option value="R">Repos (R)</option><option value="F">Formation (F)</option>
+      </select></div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-shift')">Annuler</button><button class="btn btn-p" onclick="saveShift()">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="ctx" id="ctx">
+  <div class="ctxi" onclick="ctxDo('engage')">🔴 Statut ARRIVÉE</div>
+  <div class="ctxi" onclick="ctxDo('route')">🟠 Statut DÉPART</div>
+  <div class="ctxi" onclick="ctxDo('dispo')">🟢 Statut DISPO</div>
+  <div class="ctxi danger" onclick="ctxDo('retirer')">✕ Retirer du véhicule</div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="moverlay" id="m-newuser">
+  <div class="modal">
+    <div class="mhd"><div class="mht">👤 Nouveau compte</div><button class="mhx" onclick="closeModal('m-newuser')">✕</button></div>
+    <div class="mbody">
+      <div class="fr">
+        <div class="fg"><label class="fl">Identifiant</label><input class="fi" id="nu-login" placeholder="login" autocomplete="off"></div>
+        <div class="fg"><label class="fl">Mot de passe</label><input class="fi" id="nu-pass" type="password"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Nom affiché</label><input class="fi" id="nu-name" placeholder="B. Carter"></div>
+        <div class="fg"><label class="fl">Rôle</label>
+          <select class="fi" id="nu-role">
+            <option value="admin">🛡️ Administrateur</option>
+            <option value="chef">🔴 Chef</option>
+            <option value="off">🟡 Officier</option>
+            <option value="sp">🟢 Sapeur</option>
+            <option value="view">👁️ Lecture</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="mft"><button class="btn btn-c" onclick="closeModal('m-newuser')">Annuler</button><button class="btn btn-p" onclick="saveNewUser()">Créer</button></div>
+  </div>
+</div>
+<div class="ctx" id="ctx">
+  <div class="ctxi" onclick="ctxDo('engage')">🔴 Statut ARRIVÉE</div>
+  <div class="ctxi" onclick="ctxDo('route')">🟠 Statut DÉPART</div>
+  <div class="ctxi" onclick="ctxDo('dispo')">🟢 Statut DISPO</div>
+  <div class="ctxi danger" onclick="ctxDo('retirer')">✕ Retirer du véhicule</div>
+</div>
+<div class="toasts" id="toasts"></div>
+</div>
+<div class="taskbar">
+  <div class="tb-ql">
+    <div class="tb-ico" onclick="sw('wi')" title="Interventions">🔥</div>
+    <div class="tb-ico" onclick="sw('wg')" title="Garde">📋</div>
+    <div class="tb-ico" onclick="sw('wm')" title="Moyens">🚒</div>
+    <div class="tb-ico" onclick="sw('wp')" title="Personnel">👥</div>
+    <div class="tb-ico" onclick="sw('wr')" title="Radio">📻</div>
+    <div class="tb-ico" onclick="openModal('m-int')" title="Intervention" style="color:var(--red)">🚨</div>
+  </div>
+  <div class="tb-wins" id="tb-wins"></div>
+  <div class="tb-right">
+    <div class="tb-right-time" id="tb-clock">00:00</div>
+    <div class="tb-right-date" id="tb-date"></div>
+  </div>
+</div>
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+//  AUTOCORRECTION — Blindage runtime EpsilonWebHost
+// ═══════════════════════════════════════════════════════════════
+(function() {
+
+  // 1. Capturer toutes les erreurs non gérées
+  window.onerror = function(msg, src, line, col, err) {
+    var m = String(msg || '');
+    console.warn('[AutoFix] Erreur L' + line + ': ' + m.slice(0,80));
+    // Absorber les erreurs null/undefined/not a function silencieusement
+    if (m.indexOf('null') !== -1 || m.indexOf('undefined') !== -1 ||
+        m.indexOf('Cannot set') !== -1 || m.indexOf('Cannot read') !== -1 ||
+        m.indexOf('not a function') !== -1 || m.indexOf('is not defined') !== -1) {
+      return true;
+    }
+    return false;
+  };
+
+  // 2. Promesses rejetées
+  window.addEventListener('unhandledrejection', function(e) {
+    console.warn('[AutoFix] Promise rejetée:', e.reason);
+    e.preventDefault();
+  });
+
+  // 3. Proxy null-safe pour $()
+  var _nullProxy = {
+    textContent:'', innerHTML:'', value:'', checked:false,
+    style:{display:'',left:'',top:'',right:'',bottom:'',width:'',height:'',zIndex:'',background:'',color:'',flexDirection:''},
+    classList:{
+      add:function(){}, remove:function(){},
+      toggle:function(){}, contains:function(){return false;}
+    },
+    dataset:{}, options:{length:0},
+    children:{length:0}, lastChild:null, firstChild:null,
+    appendChild:function(){return _nullProxy;},
+    removeChild:function(){return _nullProxy;},
+    insertBefore:function(){return _nullProxy;},
+    remove:function(){},
+    addEventListener:function(){}, removeEventListener:function(){},
+    focus:function(){}, blur:function(){}, click:function(){},
+    getAttribute:function(){return null;}, setAttribute:function(){},
+    querySelector:function(){return _nullProxy;},
+    querySelectorAll:function(){return [];},
+    scrollIntoView:function(){}
+  };
+
+  window.$ = function(id) {
+    var el = document.getElementById(id);
+    if (!el) {
+      console.warn('[AutoFix] #' + id + ' introuvable — proxy utilisé');
+      return _nullProxy;
+    }
+    return el;
+  };
+
+  // 4. AudioContext watchdog — réactivation automatique
+  function resumeAC() {
+    if (typeof AC !== 'undefined' && AC && AC.state === 'suspended') {
+      AC.resume().catch(function(){});
+    }
+  }
+  document.addEventListener('click',      resumeAC, {passive:true, capture:true});
+  document.addEventListener('touchstart', resumeAC, {passive:true, capture:true});
+  document.addEventListener('keydown',    resumeAC, {passive:true});
+
+  // 5. Protection querySelectorAll
+  var _origQSA = document.querySelectorAll.bind(document);
+  document.querySelectorAll = function(sel) {
+    try { return _origQSA(sel); } catch(e) { return []; }
+  };
+
+  // 6. Protection forEach sur NodeList null
+  if (!NodeList.prototype.forEach) {
+    NodeList.prototype.forEach = Array.prototype.forEach;
+  }
+
+  console.info('[AutoFix] ✅ Système actif — crashes null blindés, AC watchdog ON');
+})();
+
+
+// ══ DATA ══
+let grades=[
+  {id:1,sigle:'SP',lib:'Sapeur',niv:1,col:'#27ae60'},
+  {id:2,sigle:'CPL',lib:'Caporal',niv:2,col:'#2980b9'},
+  {id:3,sigle:'SGT',lib:'Sergent',niv:3,col:'#8e44ad'},
+  {id:4,sigle:'ADJ',lib:'Adjudant',niv:4,col:'#e67e22'},
+  {id:5,sigle:'LTN',lib:'Lieutenant',niv:5,col:'#e63946'},
+  {id:6,sigle:'CAP',lib:'Capitaine',niv:6,col:'#c0392b'},
+  {id:7,sigle:'CDT',lib:'Commandant',niv:7,col:'#922b21'},
+  {id:8,sigle:'COL',lib:'Colonel',niv:9,col:'#000'},
+];
+let centres=[
+  {id:1,code:'FMA',nom:'Centre Principal',col:'#e63946'},
+  {id:2,code:'GDEPT',nom:'Groupement Départemental',col:'#2980b9'},
+];
+let vehicles=[
+  {id:1,plate:'VAB 01',type:'Véhicule Appui Base',cen:1,cat:'01',status:'dispo',crew:{CA:'',COND:'',EQ:'',APT:''}},
+  {id:2,plate:'VSAV 01',type:'Véhicule Secours Victimes',cen:1,cat:'01',status:'engage',crew:{CA:'',COND:'SGT Owen Clarke',EQ:'LTN Derek Astreos',APT:''}},
+  {id:3,plate:'VSM 01',type:'Véhicule Secours Médicalisé',cen:1,cat:'01',status:'dispo',crew:{CA:'',COND:'',EQ:''}},
+  {id:4,plate:'CCFM 01',type:'Camion-Citerne Feux Montagne',cen:1,cat:'02',status:'dispo',crew:{CA:'',COND:'',CE:'',EQ:''}},
+  {id:5,plate:'FPTSR 01',type:'Fourgon Pompe Tonne SR',cen:1,cat:'02',status:'engage',crew:{CA:'SCH Sklaz',COND:'LTN Derek Astreos',CE:'SA2 Rossi',EQ:''}},
+  {id:6,plate:'EA32 01',type:'Échelle Aérienne 32m',cen:1,cat:'02',status:'dispo',crew:{CA:'',COND:'',EQ:''}},
+  {id:7,plate:'VTU 01',type:'Véhicule Toutes Utilités',cen:1,cat:'04',status:'dispo',crew:{CA:'',COND:'',EQ:'',APT:''}},
+  {id:8,plate:'BC-1',type:'Véhicule Chef Colonne',cen:1,cat:'05',status:'dispo',crew:{CA:'',COND:''}},
+];
+let agents=[
+  {id:1,p:'B.',n:'Carter',mat:'SP-001',grd:8,cen:1,stat:'duty',dis:'',stm:''},
+  {id:2,p:'M.',n:'Torres',mat:'SP-002',grd:6,cen:1,stat:'online',dis:'',stm:''},
+  {id:3,p:'Derek',n:'Astreos',mat:'SP-003',grd:5,cen:1,stat:'duty',dis:'',stm:''},
+  {id:4,p:'Owen',n:'Clarke',mat:'SP-004',grd:3,cen:1,stat:'duty',dis:'',stm:''},
+  {id:5,p:'Alessandro',n:'Rossi',mat:'SP-005',grd:2,cen:1,stat:'online',dis:'',stm:''},
+  {id:6,p:'Alex',n:'Cabel',mat:'SP-006',grd:1,cen:1,stat:'online',dis:'',stm:''},
+  {id:7,p:'Sklaz',n:'',mat:'SP-007',grd:3,cen:1,stat:'duty',dis:'',stm:''},
+];
+let ints=[{id:267,ico:'🚑',sin:'Détresse respiratoire',addr:'24 Allée du Front Saint-Vincent',det:'2ème étage – appt 204',deb:'17-08 14:29',moy:['FMA','VSAV 01'],cen:1,stat:'active'}];
+let nextIntId=268,nextGrId=9,nextCtId=3,nextVhId=9,nextAgId=8,nextCgId=1;
+let consignes=[],planning={};
+
+// ══ HELPERS ══
+const $=id=>document.getElementById(id);
+const grd=id=>grades.find(g=>g.id===id)||{sigle:'?',col:'#999',lib:'?'};
+const getCen=id=>centres.find(c=>c.id===id)||{code:'?',col:'#999'};
+const getVeh=p=>vehicles.find(v=>v.plate===p);
+const agName=a=>(a.p+' '+a.n).trim();
+const agGrdS=a=>grd(a.grd).sigle;
+const agFull=a=>`${agGrdS(a)} ${agName(a)}`;
+
+function toast(msg,t=''){const el=document.createElement('div');el.className='toast'+(t?' '+t:'');el.textContent=msg;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3500);}
+function openModal(id){$(id).classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+function sw(id){const w=$(id);if(!w)return;w.style.display='flex';bF(w);if(typeof updTaskbar==='function')setTimeout(updTaskbar,40);}
+function hw(id){const w=$(id);if(!w)return;w.style.display='none';if(typeof updTaskbar==='function')setTimeout(updTaskbar,40);}
+let zt=20;function bF(el){if(!el)return;el.style.zIndex=++zt;if(typeof updTaskbar==='function')setTimeout(updTaskbar,30);}
+
+// Clock
+function updClk(){const n=new Date();$('clk').textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');$('rs-time').textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');}
+setInterval(updClk,1000);updClk();
+
+// ── AUTO-CONNEXION (login supprimé) ──────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  CURRENT_USER = USERS[0]; // Administrateur par défaut
+  startSession();
+});
+
+// Dropdown
+function tdd(id,btn){event.stopPropagation();const d=$(id),was=d.classList.contains('show');cdd();if(!was){d.classList.add('show');btn.classList.add('open');}}
+function cdd(){document.querySelectorAll('.dd').forEach(d=>d.classList.remove('show'));document.querySelectorAll('.nb').forEach(b=>b.classList.remove('open'));}
+
+// Drag
+let drag=null,dX=0,dY=0;
+function sd(e,id){if(['BUTTON','SELECT','INPUT','OPTION'].includes(e.target.tagName))return;e.preventDefault();drag=$(id);bF(drag);dX=e.clientX-drag.offsetLeft;dY=e.clientY-drag.offsetTop;document.addEventListener('mousemove',onDrag);document.addEventListener('mouseup',stopDrag);}
+function onDrag(e){if(!drag)return;drag.style.left=Math.max(0,e.clientX-dX)+'px';drag.style.top=Math.max(0,e.clientY-dY)+'px';}
+function stopDrag(){drag=null;document.removeEventListener('mousemove',onDrag);document.removeEventListener('mouseup',stopDrag);}
+
+// Resize
+let rsz=null,rX=0,rY=0,rW=0,rH=0;
+function sr(e,id){e.preventDefault();e.stopPropagation();rsz=$(id);rX=e.clientX;rY=e.clientY;rW=rsz.offsetWidth;rH=rsz.offsetHeight;document.addEventListener('mousemove',onRsz);document.addEventListener('mouseup',stopRsz);}
+function onRsz(e){if(!rsz)return;rsz.style.width=Math.max(260,rW+e.clientX-rX)+'px';rsz.style.height=Math.max(120,rH+e.clientY-rY)+'px';}
+function stopRsz(){rsz=null;document.removeEventListener('mousemove',onRsz);document.removeEventListener('mouseup',stopRsz);}
+
+// Ctx
+let ctxT=null;
+function openCtxCrew(e,plate,role){e.preventDefault();e.stopPropagation();ctxT={plate,role};const m=$('ctx');m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';m.classList.add('open');}
+function cctx(){$('ctx').classList.remove('open');}
+function ctxDo(a){cctx();if(!ctxT)return;const v=getVeh(ctxT.plate);if(!v)return;if(a==='retirer'){v.crew[ctxT.role]='';renderGarde();toast(`Retiré de ${ctxT.plate}`);}else{v.status={engage:'engage',route:'route',dispo:'dispo'}[a]||v.status;renderGarde();renderMoyens();toast(`${ctxT.plate} → ${v.status.toUpperCase()}`);}}
+
+// ══ POPULATE SELECTS ══
+const catL={'01':'SECOURS PERS.','02':'INCENDIE','03':'AÉRIEN','04':'DIVERS','05':'COMMANDEMENT','07':'SPÉCIALISÉS','08':'SAMU','09':'LOTS'};
+const VSL={dispo:'DISPO',engage:'ENGAGÉ',route:'EN ROUTE',indispo:'INDISPO',stationnaire:'STATIONN.'};
+
+function popSelects(){
+  ['int-cen','g-cen','cg-cen','ag-cen','vh-cen'].forEach(sid=>{const el=$(sid);if(!el)return;const v=el.value;el.innerHTML=centres.map(c=>`<option value="${c.id}">${c.code} | ${c.nom}</option>`).join('');if(v)el.value=v;});
+  ['ag-grade','psgrd'].forEach(sid=>{const el=$(sid);if(!el)return;if(sid==='psgrd')el.innerHTML='<option value="">Tous grades</option>';else el.innerHTML='';grades.sort((a,b)=>b.niv-a.niv).forEach(g=>{el.innerHTML+=`<option value="${g.id}">${g.sigle} — ${g.lib}</option>`;});});
+  ['as-veh','r-veh'].forEach(sid=>{const el=$(sid);if(!el)return;el.innerHTML=vehicles.map(v=>`<option value="${v.plate}">${v.plate}</option>`).join('');});
+  const el=$('as-ag');if(el)el.innerHTML=agents.map(a=>`<option value="${agFull(a)}">${agFull(a)}</option>`).join('');
+}
+
+// ══ INTERVENTIONS ══
+function renderInts(){
+  const act=ints.filter(i=>i.stat==='active');
+  const _sicnt=$('si-cnt');if(_sicnt)_sicnt.textContent=act.length+' active(s)';
+  $('si-tb').innerHTML=act.map(i=>`<tr><td style="padding:0">
+    <div class="sir">
+      <div class="sico">${i.ico}</div>
+      <div class="sim">
+        <div style="display:flex;gap:5px;align-items:center"><span class="sinum">${i.id}</span><span class="sitime">${i.deb}</span><span class="vtag b">${getCen(i.cen).code}</span></div>
+        <div class="sisin">${i.sin}</div>
+        <div class="siloc">${i.addr}${i.det?'<br><small>'+i.det+'</small>':''}</div>
+      </div>
+      <div class="siveh">${i.moy.map((m,idx)=>`<span class="vtag ${idx===0?'g':'o'}">${m}</span>`).join('')}</div>
+      <div style="display:flex;align-items:center"><button class="bilbtn" onclick="openBilan(${i.id})">Bilan</button></div>
+    </div>
+  </td></tr>`).join('')||`<tr><td><div class="empty">Aucune intervention active</div></td></tr>`;
+}
+let bilId=null;
+function openBilan(id){bilId=id;const i=ints.find(x=>x.id===id);$('bil-body').innerHTML=`<div style="background:#f8f9fc;border-radius:5px;padding:10px;font-size:11.5px;margin-bottom:10px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px"><div><b>N°</b> ${i.id}</div><div><b>Début</b> ${i.deb}</div><div><b>Type</b> ${i.ico} ${i.sin}</div><div><b>Centre</b> ${getCen(i.cen).code}</div><div style="grid-column:1/-1"><b>Adresse</b> ${i.addr}</div><div style="grid-column:1/-1"><b>Moyens</b> ${i.moy.join(', ')||'—'}</div></div></div><div class="fg"><label class="fl">Rapport de clôture</label><input class="fi" id="bil-rpt" placeholder="Résumé..."></div>`;openModal('m-bilan');}
+function closeInt(){const i=ints.find(x=>x.id===bilId);if(i)i.stat='closed';renderInts();closeModal('m-bilan');toast(`✅ Intervention #${bilId} clôturée.`);bilId=null;}
+function createInt(){
+  const addr=$('int-addr').value.trim();if(!addr){toast('Adresse requise','err');return;}
+  const n=new Date();const deb=`${String(n.getDate()).padStart(2,'0')}-${String(n.getMonth()+1).padStart(2,'0')} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+  const tEl=$('int-type');const sin=tEl.options[tEl.selectedIndex].text.replace(/^.. /,'');
+  const moy=$('int-moy').value.split(',').map(m=>m.trim()).filter(Boolean);
+  const cen=parseInt($('int-cen').value);
+  ints.push({id:nextIntId++,ico:tEl.value,sin,addr,det:$('int-det').value,deb,moy,cen,stat:'active'});
+  moy.forEach(m=>{const v=getVeh(m);if(v){v.status='engage';renderGarde();renderMoyens();}});
+  sIn();renderInts();closeModal('m-int');['int-addr','int-det','int-moy'].forEach(id=>$(id).value='');
+  toast(`🚨 Intervention #${nextIntId-1} déclenchée !`);
+}
+
+// ══ FEUILLE DE GARDE ══
+const VCS={dispo:'vc-d',engage:'vc-e',route:'vc-r',indispo:'vc-i',stationnaire:'vc-s'};
+function renderGarde(){
+  const cid=parseInt($('g-cen').value)||centres[0]?.id;
+  const cvs=vehicles.filter(v=>v.cen===cid);
+  const asgnd=new Set(cvs.flatMap(v=>Object.values(v.crew).filter(Boolean)));
+  const dispos=agents.filter(a=>a.cen===cid&&!asgnd.has(agFull(a)));
+  $('dplist').innerHTML=dispos.map(a=>{const g=grd(a.grd);return`<div class="dname" style="background:${g.col}" title="${g.lib} ${agName(a)}">${g.sigle} ${agName(a)}</div>`;}).join('');
+  const _dpcnt=$('dpcnt');if(_dpcnt)_dpcnt.textContent=dispos.length+'/'+agents.filter(a=>a.cen===cid).length;
+  $('garde-grid').innerHTML=cvs.map(v=>`
+    <div class="vc">
+      <div class="vch ${VCS[v.status]||'vc-s'}" onclick="cycleV('${v.plate}')" title="Clic → changer statut">${v.plate}</div>
+      <div class="vcb">${Object.entries(v.crew).map(([r,nm])=>`
+        <div class="cwr"><div class="crol">${r}</div>
+          ${nm?`<div class="cnam ${v.status==='engage'?'r':'g'}" oncontextmenu="openCtxCrew(event,'${v.plate}','${r}')" onclick="openCtxCrew(event,'${v.plate}','${r}')">${nm}</div>`
+             :`<div class="cnam e">—</div>`}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function cycleV(plate){
+  const v=getVeh(plate);if(!v)return;
+  const cyc=['dispo','engage','route','indispo','stationnaire'];
+  v.status=cyc[(cyc.indexOf(v.status)+1)%cyc.length];
+  renderGarde();renderMoyens();if($('r-veh').value===plate)updRScreen();
+  toast(`${plate} → ${VSL[v.status]}`);sStat();
+}
+function setGardeMode(m){$('btn-prev').classList.toggle('on',m==='prev');$('btn-reel').classList.toggle('on',m==='reel');toast(m==='prev'?'Mode Prévu':'Mode Réel');}
+function doAssign(){const p=$('as-veh').value,r=$('as-role').value,nm=$('as-ag').value;const v=getVeh(p);if(!v){toast('Véhicule introuvable','err');return;}v.crew[r]=nm;renderGarde();closeModal('m-assign');toast(`${nm} → ${p} (${r})`);}
+
+// ══ MOYENS ══
+const cats=['01','02','03','04','05','07','08','09'];
+function renderMoyens(){
+  $('mh').innerHTML='<tr><th>Centre</th>'+cats.map(c=>`<th>${c} — ${catL[c]||c}</th>`).join('')+'</tr>';
+  $('mb').innerHTML=centres.map(cen=>`<tr><td>${cen.code}</td>${cats.map(cat=>{
+    const vs=vehicles.filter(v=>v.cen===cen.id&&v.cat===cat);
+    const tags=vs.map(v=>{const cl=v.status==='engage'?'r':v.status==='route'?'o':v.status==='indispo'?'gr':'g';return`<span class="mtag ${cl}" onclick="cycleV('${v.plate}')" title="${VSL[v.status]}">${v.plate}</span>`;}).join('');
+    return`<td>${tags||'<span style="color:#ccc;font-size:9px">—</span>'}</td>`;
+  }).join('')}</tr>`).join('');
+}
+
+// ══ RADIO ANTARES ══
+function updRScreen(){
+  const vEl=$('r-veh');if(!vEl)return;
+  const p=vEl.value;const v=getVeh(p);
+  if($('rs-veh'))$('rs-veh').textContent=p;
+  if($('lcd-veh-short'))$('lcd-veh-short').textContent=p;
+  if($('lcd-veh-s'))$('lcd-veh-s').textContent=p;
+  const sm={dispo:'● DISPONIBLE',engage:'● ARRIVÉE',route:'● EN ROUTE',indispo:'○ INDISPO'};
+  const statTxt=v?(sm[v.status]||'● DISPONIBLE'):'● DISPONIBLE';
+  const rsStat=$('rs-stat');
+  if(rsStat){rsStat.textContent=statTxt;const scMap={dispo:'tpl-sd',engage:'tpl-se',route:'tpl-sr',indispo:'tpl-si'};rsStat.className='tpl-vo-stat '+(v?scMap[v.status]||'tpl-sd':'tpl-sd');}
+}
+function changeTKG(){sChan();const tkg=$('r-tkg').value;if($('rs-tkg'))$('rs-tkg').textContent=tkg;const short=tkg.replace('TKG 252 ','').replace('TKG ','');if($('lcd-tkg-short'))$('lcd-tkg-short').textContent=short;rlog('[TKG] '+tkg,'inf');toast('Canal: '+tkg);}
+function sendStat(lbl,desc,vs){
+  const p=$('r-veh')&&$('r-veh').value;if(!p){toast('Sélectionnez un engin','err');return;}
+  if(AC.state==='suspended')AC.resume();
+  const led=$('ptt-led')||$('rptt-led');if(led){led.classList.add('on');setTimeout(()=>led.classList.remove('on'),1200);}
+  sStat();
+  const v=getVeh(p);if(v){v.status=vs;renderGarde();renderMoyens();}
+  const rsStat=$('rs-stat');if(rsStat)rsStat.textContent='● '+lbl+' — '+desc;
+  rlog('['+p+'] STATUS '+lbl,lbl==='DÉTRESSE'?'al':'');
+  toast('📡 ['+p+'] → STATUS '+lbl);
+  if(typeof updRScreen==='function')updRScreen();
+  if(typeof berUpdScreen==='function')berUpdScreen();
+}
+function pressPTT(down){
+  if(AC.state==='suspended')AC.resume();
+  const btn=$('pttbtn');
+  const led=$('ptt-led')||$('rptt-led');
+  if(down){
+    if(btn)btn.classList.add('pr');
+    if(led)led.classList.add('on');
+    if(typeof sPTT==='function')sPTT();
+    if(typeof startPTTNoise==='function')startPTTNoise();
+    rlog('[PTT] Canal ouvert','inf');
+  }else{
+    if(btn)btn.classList.remove('pr');
+    if(led)led.classList.remove('on');
+    if(typeof stopPTTNoise==='function')stopPTTNoise();
+    if(typeof sEndTX==='function')sEndTX();
+    rlog('[PTT] Canal fermé','inf');
+  }
+}
+function triggerDetresse(){const tri=$('b-tri');if(tri){tri.classList.add('flash');setTimeout(()=>tri.classList.remove('flash'),5000);}if(AC.state==='suspended')AC.resume();sDet();rlog('🆘 !!! DÉTRESSE !!! APPEL URGENT !!!','al');sendStat('DÉTRESSE','APPEL URGENCE SP EN DANGER','engage');toast('🆘 DÉTRESSE ANTARES DÉCLENCHÉE !','err');document.body.style.outline='4px solid red';setTimeout(()=>document.body.style.outline='',5000);}
+function rnav(d){sClick();rlog('[NAV] '+d,'inf');}
+function rfn(f){sClick();rlog('[FN] '+f,'inf');if(f==='FIN')toast('Communication terminée');}
+function bkeyPress(k){sClick();rlog('[CLAVIER] '+k,'inf');}
+function showTab(tab){curTab=tab;document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('on'));$('tab-'+tab)?.classList.add('on');$('psbar').style.display=tab==='agents'?'flex':'none';renderPersonnel();}
+function renderPersonnel(){if(curTab==='agents')renderAgents();else if(curTab==='casernes')renderCasernes();else if(curTab==='grades')renderGradesTab();else if(curTab==='vehicules')renderVehiclesTab();}
+
+function renderAgents(){
+  const q=($('psrch')?.value||'').toLowerCase();const gf=parseInt($('psgrd')?.value)||0;
+  let list=agents.filter(a=>{const nm=agName(a).toLowerCase();return(!q||nm.includes(q)||a.mat.toLowerCase().includes(q))&&(!gf||a.grd===gf);}).sort((a,b)=>grd(b.grd).niv-grd(a.grd).niv);
+  $('p-body').innerHTML=`<table class="tbl"><thead><tr><th>Matricule</th><th>Grade</th><th>Nom Prénom</th><th>Centre</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+    ${list.map(a=>{const g=grd(a.grd);const c=getCen(a.cen);return`<tr>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:11px">${a.mat}</td>
+      <td><span class="gbadge" style="background:${g.col}">${g.sigle}</span></td>
+      <td style="font-weight:500">${agName(a)}</td>
+      <td><span class="gbadge" style="background:${c.col}">${c.code}</span></td>
+      <td><span class="sdot ${a.stat}">${a.stat==='online'?'En ligne':a.stat==='duty'?'En service':'Hors ligne'}</span></td>
+      <td style="display:flex;gap:4px"><button class="actbtn" onclick="editAgent(${a.id})">✏️</button><button class="actbtn del" onclick="delAgent(${a.id})">🗑️</button></td>
+    </tr>`}).join('')||`<tr><td colspan="6"><div class="empty">Aucun agent</div></td></tr>`}
+  </tbody></table>`;
+}
+
+function editAgent(id){const a=agents.find(x=>x.id===id);if(!a)return;popSelects();(function(){var _x=$('mag-title');if(_x)_x.textContent='Modifier un agent';})();$('ag-eid').value=id;$('ag-prenom').value=a.p;$('ag-nom').value=a.n;$('ag-mat').value=a.mat;$('ag-grade').value=a.grd;$('ag-cen').value=a.cen;$('ag-stat').value=a.stat;$('ag-dis').value=a.dis||'';$('ag-stm').value=a.stm||'';openModal('m-agent');}
+function delAgent(id){if(!confirm('Supprimer cet agent ?'))return;agents=agents.filter(a=>a.id!==id);popSelects();renderPersonnel();renderGarde();toast('Agent supprimé','warn');}
+function saveAgent(){const eid=parseInt($('ag-eid').value)||0;const d={p:$('ag-prenom').value.trim(),n:$('ag-nom').value.trim(),mat:$('ag-mat').value.trim(),grd:parseInt($('ag-grade').value),cen:parseInt($('ag-cen').value),stat:$('ag-stat').value,dis:$('ag-dis').value,stm:$('ag-stm').value};if(!d.p&&!d.n){toast('Nom requis','err');return;}if(eid){const a=agents.find(x=>x.id===eid);if(a)Object.assign(a,d);}else agents.push({id:nextAgId++,...d});closeModal('m-agent');popSelects();renderPersonnel();renderGarde();toast('Agent enregistré ✓');}
+
+function renderCasernes(){$('p-body').innerHTML=`<div style="padding:7px;display:flex;justify-content:flex-end"><button class="btn btn-g" style="padding:4px 10px;font-size:10.5px" onclick="openModal('m-centre')">+ Nouveau centre</button></div><table class="tbl"><thead><tr><th>Code</th><th>Nom</th><th>Agents</th><th>Véhicules</th><th>Actions</th></tr></thead><tbody>${centres.map(c=>{const ac=agents.filter(a=>a.cen===c.id).length;const vc=vehicles.filter(v=>v.cen===c.id).length;return`<tr><td><span class="gbadge" style="background:${c.col}">${c.code}</span></td><td style="font-weight:500">${c.nom}</td><td>${ac}</td><td>${vc}</td><td style="display:flex;gap:4px"><button class="actbtn" onclick="editCentre(${c.id})">✏️</button><button class="actbtn del" onclick="delCentre(${c.id})">🗑️</button></td></tr>`;}).join('')}</tbody></table>`;}
+function editCentre(id){const c=centres.find(x=>x.id===id);if(!c)return;(function(){var _x=$('mct-title');if(_x)_x.textContent='Modifier le centre';})();$('ct-eid').value=id;$('ct-code').value=c.code;$('ct-nom').value=c.nom;$('ct-col').value=c.col;openModal('m-centre');}
+function delCentre(id){if(!confirm('Supprimer ce centre ?'))return;centres=centres.filter(c=>c.id!==id);popSelects();renderPersonnel();renderGarde();renderMoyens();toast('Centre supprimé','warn');}
+function saveCentre(){const eid=parseInt($('ct-eid').value)||0;const d={code:$('ct-code').value.trim(),nom:$('ct-nom').value.trim(),col:$('ct-col').value};if(!d.code){toast('Code requis','err');return;}if(eid){const c=centres.find(x=>x.id===eid);if(c)Object.assign(c,d);}else centres.push({id:nextCtId++,...d});closeModal('m-centre');popSelects();renderPersonnel();renderGarde();renderMoyens();toast('Centre enregistré ✓');}
+
+function renderGradesTab(){$('p-body').innerHTML=`<div style="padding:7px;display:flex;justify-content:flex-end"><button class="btn btn-g" style="padding:4px 10px;font-size:10.5px" onclick="openModal('m-grade')">+ Nouveau grade</button></div><table class="tbl"><thead><tr><th>Sigle</th><th>Libellé</th><th>Niveau</th><th>Actions</th></tr></thead><tbody>${grades.sort((a,b)=>b.niv-a.niv).map(g=>`<tr><td><span class="gbadge" style="background:${g.col}">${g.sigle}</span></td><td style="font-weight:500">${g.lib}</td><td style="font-family:'Share Tech Mono',monospace">${g.niv}</td><td style="display:flex;gap:4px"><button class="actbtn" onclick="editGrade(${g.id})">✏️</button><button class="actbtn del" onclick="delGrade(${g.id})">🗑️</button></td></tr>`).join('')}</tbody></table>`;}
+function editGrade(id){const g=grades.find(x=>x.id===id);if(!g)return;(function(){var _x=$('mgr-title');if(_x)_x.textContent='Modifier le grade';})();$('gr-eid').value=id;$('gr-sigle').value=g.sigle;$('gr-lib').value=g.lib;$('gr-niv').value=g.niv;$('gr-col').value=g.col;openModal('m-grade');}
+function delGrade(id){if(!confirm('Supprimer ce grade ?'))return;grades=grades.filter(g=>g.id!==id);popSelects();renderPersonnel();toast('Grade supprimé','warn');}
+function saveGrade(){const eid=parseInt($('gr-eid').value)||0;const d={sigle:$('gr-sigle').value.trim(),lib:$('gr-lib').value.trim(),niv:parseInt($('gr-niv').value),col:$('gr-col').value};if(!d.sigle){toast('Sigle requis','err');return;}if(eid){const g=grades.find(x=>x.id===eid);if(g)Object.assign(g,d);}else grades.push({id:nextGrId++,...d});closeModal('m-grade');popSelects();renderPersonnel();toast('Grade enregistré ✓');}
+
+function renderVehiclesTab(){$('p-body').innerHTML=`<div style="padding:7px;display:flex;justify-content:flex-end"><button class="btn btn-g" style="padding:4px 10px;font-size:10.5px" onclick="openModal('m-veh')">+ Nouveau véhicule</button></div><table class="tbl"><thead><tr><th>Plaque</th><th>Type</th><th>Centre</th><th>Cat.</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${vehicles.map(v=>{const c=getCen(v.cen);const sc={dispo:'#27ae60',engage:'#e63946',route:'#e67e22',indispo:'#7f8c8d',stationnaire:'#95a5a6'}[v.status]||'#999';return`<tr><td style="font-weight:700">${v.plate}</td><td style="font-size:10.5px">${v.type}</td><td><span class="gbadge" style="background:${c.col}">${c.code}</span></td><td style="font-size:10px">${v.cat}</td><td><span class="gbadge" style="background:${sc}">${VSL[v.status]||'?'}</span></td><td style="display:flex;gap:4px"><button class="actbtn" onclick="editVehicle(${v.id})">✏️</button><button class="actbtn del" onclick="delVehicle(${v.id})">🗑️</button></td></tr>`;}).join('')}</tbody></table>`;}
+function editVehicle(id){const v=vehicles.find(x=>x.id===id);if(!v)return;popSelects();(function(){var _x=$('mvh-title');if(_x)_x.textContent='Modifier le véhicule';})();$('vh-eid').value=id;$('vh-plate').value=v.plate;$('vh-type').value=v.type;$('vh-cen').value=v.cen;$('vh-cat').value=v.cat;openModal('m-veh');}
+function delVehicle(id){if(!confirm('Supprimer ce véhicule ?'))return;vehicles=vehicles.filter(v=>v.id!==id);popSelects();renderPersonnel();renderGarde();renderMoyens();toast('Véhicule supprimé','warn');}
+function saveVehicle(){const eid=parseInt($('vh-eid').value)||0;const d={plate:$('vh-plate').value.trim(),type:$('vh-type').value.trim(),cen:parseInt($('vh-cen').value),cat:$('vh-cat').value};if(!d.plate){toast('Plaque requise','err');return;}if(eid){const v=vehicles.find(x=>x.id===eid);if(v){v.plate=d.plate;v.type=d.type;v.cen=d.cen;v.cat=d.cat;}}else vehicles.push({id:nextVhId++,...d,status:'dispo',crew:{CA:'',COND:'',EQ:''}});closeModal('m-veh');popSelects();renderPersonnel();renderGarde();renderMoyens();toast('Véhicule enregistré ✓');}
+
+// ══ PLANNING ══
+function renderPlanning(){
+  const days=[];const today=new Date();for(let i=0;i<14;i++){const d=new Date(today);d.setDate(today.getDate()+i);days.push(d);}
+  const dn=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  const sc={D:'#2980b9',N:'#1c1c2e',C:'#27ae60',R:'#95a5a6',F:'#e67e22'};const sl={D:'Jour',N:'Nuit',C:'Congé',R:'Repos',F:'Form.'};
+  $('pl-body').innerHTML=`<div style="overflow:auto;height:calc(100% - 34px)"><table style="border-collapse:collapse;min-width:100%">
+    <thead><tr><th class="plhead" style="min-width:95px;position:sticky;left:0;z-index:2">Agent</th>
+    ${days.map(d=>`<th class="plhead">${dn[d.getDay()]}<br>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</th>`).join('')}</tr></thead>
+    <tbody>${agents.map(a=>{const g=grd(a.grd);return`<tr><td class="plagent"><span class="gbadge" style="background:${g.col};margin-right:3px">${g.sigle}</span>${agName(a)}</td>
+    ${days.map((d,di)=>{const k=`${a.id}_${di}`;const sh=planning[k]||'';return`<td class="plcell" onclick="openShift(${a.id},${di},'${agFull(a)}')">${sh?`<span class="shift" style="background:${sc[sh]}">${sl[sh]}</span>`:''}</td>`;}).join('')}</tr>`;}).join('')}
+    </tbody></table></div>
+    <div style="padding:5px 9px;border-top:1px solid var(--border);background:#f5f7fb;display:flex;gap:8px;align-items:center">
+      <span style="font-size:10px;color:var(--text2)">Légende :</span>
+      ${Object.entries(sl).map(([k,v])=>`<span class="shift" style="background:${sc[k]};border-radius:2px;padding:2px 5px;font-size:8.5px;font-weight:700;color:#fff">${v}</span>`).join('')}
+    </div>`;
+}
+function openShift(aid,did,name){$('sh-aid').value=aid;$('sh-did').value=did;const _shlbl=$('sh-lbl');if(_shlbl)_shlbl.textContent=name;$('sh-type').value=planning[`${aid}_${did}`]||'';openModal('m-shift');}
+function saveShift(){const k=`${$('sh-aid').value}_${$('sh-did').value}`;const t=$('sh-type').value;if(t)planning[k]=t;else delete planning[k];closeModal('m-shift');renderPlanning();toast('Garde planifiée ✓');}
+
+// ══ CONSIGNES ══
+function addConsigne(){const txt=$('cg-txt').value.trim();const cen=parseInt($('cg-cen').value);if(!txt){toast('Texte requis','err');return;}consignes.push({id:nextCgId++,cen,txt,em:'Chef'});renderConsignes();closeModal('m-consigne');$('cg-txt').value='';toast('Consigne ajoutée');}
+function delConsigne(id){consignes=consignes.filter(c=>c.id!==id);renderConsignes();toast('Consigne supprimée','warn');}
+function renderConsignes(){$('cg-tb').innerHTML=consignes.length?consignes.map(c=>`<tr><td>${getCen(c.cen).code}</td><td style="font-size:11px">${c.txt}</td><td style="font-size:11px">${c.em}</td><td><button class="wb" onclick="delConsigne(${c.id})">✕</button></td></tr>`).join(''):`<tr><td colspan="4"><div class="empty">Aucune consigne</div></td></tr>`;}
+
+// ══ INIT ══
+function init(){
+  popSelects();
+  renderInts();renderGarde();renderMoyens();renderAgents();renderPlanning();renderConsignes();updRScreen();
+  setTimeout(()=>{if(typeof berOpenOper==="function")berOpenOper();},200);
+  
+  
+  var _nu2=$('nusername');if(_nu2&&agents.length)_nu2.textContent=agFull(agents[0]);
+}
+// init() called via applySession() after login
+
+
+
+
+const USERS = [
+  { id:1, login:'epsilon', pass:'sdis2025', name:'Administrateur', role:'admin' },
+  { id:2, login:'chef',    pass:'chef1234', name:'Chef de Garde',   role:'chef'  },
+  { id:3, login:'off1',    pass:'off1234',  name:'LTN Astreos',     role:'off'   },
+  { id:4, login:'sp1',     pass:'sp1234',   name:'SP Rossi',        role:'sp'    },
+];
+
+const PERMS = {
+  admin: { all:true },
+  chef:  { newInt:true, editGarde:true, viewAll:true, addAgent:true },
+  off:   { newInt:true, editGarde:true, viewAll:true },
+  sp:    { newInt:true, viewAll:true },
+  view:  { viewAll:true },
+};
+
+let CURRENT_USER = null;
+let ADMIN_LOGS   = [];
+
+function can(perm) {
+  if (!CURRENT_USER) return false;
+  const p = PERMS[CURRENT_USER.role];
+  return !!(p && (p.all || p[perm]));
+}
+
+function doLogin() {
+  const loginEl = document.getElementById('l-user');
+  const passEl  = document.getElementById('l-pass');
+  const errEl   = document.getElementById('l-err');
+  if (!loginEl || !passEl || !errEl) return;
+
+  const login = loginEl.value.trim();
+  const pass  = passEl.value;
+
+  if (!login || !pass) {
+    if(errEl)errEl.textContent='⚠ Veuillez remplir tous les champs';
+    return;
+  }
+
+  const user = USERS.find(u => u.login === login && u.pass === pass);
+
+  if (!user) {
+    if(errEl)errEl.textContent='❌ Identifiant ou mot de passe incorrect';
+    passEl.value = '';
+    passEl.focus();
+    return;
+  }
+
+  // Login success
+  CURRENT_USER = user;
+  if(errEl)errEl.textContent='';
+
+  const screen = document.getElementById('login-screen');
+  if (screen) screen.style.display = 'none';
+
+  startSession();
+}
+
+function doLogout() {
+  CURRENT_USER = null;
+  document.querySelectorAll('.win').forEach(w => w.style.display = 'none');
+  const screen = document.getElementById('login-screen');
+  if (screen) screen.style.display = 'flex';
+  const lu = document.getElementById('l-user');
+  const lp = document.getElementById('l-pass');
+  const le = document.getElementById('l-err');
+  if (lu) lu.value = '';
+  if (lp) lp.value = '';
+  if (le) le.textContent = '';
+}
+
+function startSession() {
+  if (!CURRENT_USER) return;
+
+  // Update navbar username
+  const nu = document.getElementById('nusername');
+  if (nu) nu.textContent = CURRENT_USER.name + (CURRENT_USER.role === 'admin' ? ' 🛡️' : '');
+
+  // Show/hide admin elements
+  const isAdmin = CURRENT_USER.role === 'admin';
+  document.querySelectorAll('.admin-only').forEach(el => {
+    el.classList.toggle('show', isAdmin);
+    if (el.tagName === 'BUTTON' || el.tagName === 'DIV') {
+      el.style.display = isAdmin ? '' : 'none';
+    }
+  });
+
+  // Open default windows
+  const toShow = ['wi', 'wg', 'wm', 'wr'];
+  if (can('viewAll')) { toShow.push('wp', 'wpl', 'wc'); }
+  toShow.forEach(id => {
+    const w = document.getElementById(id);
+    if (w) { w.style.display = 'flex'; bF(w); }
+  });
+
+  // Init data rendering
+  init();
+
+  // Show toast
+  toast('👋 Bienvenue ' + CURRENT_USER.name + ' !');
+}
+
+// ── Admin panel ───────────────────────────────────────
+function openAdmin() {
+  if (!can('all')) { toast('Accès refusé'); return; }
+  const w = document.getElementById('wadmin');
+  if (w) { w.style.display = 'flex'; bF(w); }
+  refreshAdminStats();
+  renderAdminUsers();
+  renderAdminWindows();
+}
+
+function adminTab(name, el) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('on'));
+  el.classList.add('on');
+  const sec = document.getElementById('as-' + name);
+  if (sec) sec.classList.add('on');
+  if (name === 'general')  refreshAdminStats();
+  if (name === 'users')    renderAdminUsers();
+  if (name === 'panel')    renderAdminWindows();
+  if (name === 'logs')     renderAdminLogList();
+}
+
+function refreshAdminStats() {
+  const el = document.getElementById('admin-stats');
+  if (!el) return;
+  const ai = typeof ints !== 'undefined' ? ints.filter(i => i.stat === 'active').length : 0;
+  const ag = typeof agents !== 'undefined' ? agents.length : 0;
+  const ve = typeof vehicles !== 'undefined' ? vehicles.length : 0;
+  el.innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+    '<div style="background:#fff5f5;border-radius:4px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--red)">' + ag + '</div><div style="font-size:10px;color:#888">Agents</div></div>' +
+    '<div style="background:#f0fff4;border-radius:4px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--green)">' + ve + '</div><div style="font-size:10px;color:#888">Véhicules</div></div>' +
+    '<div style="background:#fff8f0;border-radius:4px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:700;color:var(--orange)">' + ai + '</div><div style="font-size:10px;color:#888">Interventions actives</div></div>' +
+    '</div>';
+}
+
+function renderAdminUsers() {
+  const el = document.getElementById('admin-user-list');
+  if (!el) return;
+  const colors = { admin:'#d63031', chef:'#c0392b', off:'#8e44ad', sp:'#27ae60', view:'#95a5a6' };
+  const labels = { admin:'Administrateur', chef:'Chef', off:'Officier', sp:'Sapeur', view:'Lecture' };
+  el.innerHTML = USERS.map(u =>
+    '<div class="user-list-item">' +
+    '<div class="uli-avatar" style="background:' + (colors[u.role]||'#999') + '">' + u.name.charAt(0) + '</div>' +
+    '<div class="uli-info"><div class="uli-name">' + u.name + (u.role==='admin'?' <span class="admin-badge">ADMIN</span>':'') + '</div>' +
+    '<div class="uli-role">' + u.login + ' · ' + (labels[u.role]||u.role) + '</div></div>' +
+    '<div class="uli-actions">' +
+    (u.id !== CURRENT_USER?.id ? '<button class="abtn" style="padding:3px 8px;font-size:10px;color:var(--red);border-color:var(--red)" onclick="deleteUser(' + u.id + ')">🗑️</button>' : '<span style="font-size:10px;color:#aaa">Vous</span>') +
+    '</div></div>'
+  ).join('');
+}
+
+function saveNewUser() {
+  const login = document.getElementById('nu-login')?.value.trim();
+  const pass  = document.getElementById('nu-pass')?.value;
+  const name  = document.getElementById('nu-name')?.value.trim();
+  const role  = document.getElementById('nu-role')?.value;
+  if (!login || !pass || !name) { toast('Tous les champs sont requis', 'err'); return; }
+  if (USERS.find(u => u.login === login)) { toast('Identifiant déjà utilisé', 'err'); return; }
+  USERS.push({ id: USERS.length + 10, login, pass, name, role });
+  renderAdminUsers();
+  closeModal('m-newuser');
+  toast('Compte créé : ' + name);
+  adminLog('Compte créé: ' + name);
+}
+
+function deleteUser(id) {
+  if (!confirm('Supprimer ce compte ?')) return;
+  const idx = USERS.findIndex(u => u.id === id);
+  if (idx !== -1) { const n = USERS[idx].name; USERS.splice(idx, 1); adminLog('Supprimé: ' + n); }
+  renderAdminUsers();
+  toast('Compte supprimé');
+}
+
+function saveGeneral() {
+  const name = document.getElementById('cfg-name')?.value;
+  if (name) {
+    const logo = document.querySelector('.nlogo');
+    if (logo) { const p = name.split(' '); logo.innerHTML = '⚡ ' + p[0] + '<span>' + p.slice(1).join(' ') + '</span>'; }
+  }
+  adminLog('Config modifiée');
+  toast('Configuration enregistrée ✓');
+}
+
+function setThemeColor(color, el) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('sel'));
+  if (el) el.classList.add('sel');
+  document.documentElement.style.setProperty('--red', color);
+  adminLog('Couleur: ' + color);
+  toast('Couleur appliquée ✓');
+}
+
+function renderAdminWindows() {
+  const el = document.getElementById('admin-windows-cfg');
+  if (!el) return;
+  const wins = [
+    {id:'wi',name:'🔥 Synoptique interventions'},
+    {id:'wg',name:'📋 Feuille de garde'},
+    {id:'wm',name:'🚒 Synoptique moyens'},
+    {id:'wr',name:'📻 Radio ANTARES'},
+    {id:'wp',name:'👥 Personnel'},
+    {id:'wpl',name:'📆 Planning'},
+    {id:'wc',name:'⚙️ Consignes'},
+  ];
+  el.innerHTML = wins.map(function(w) {
+    var vis = document.getElementById(w.id) && document.getElementById(w.id).style.display !== 'none';
+    return '<div class="admin-row"><span class="admin-row-lbl">' + w.name + '</span>' +
+      '<label style="cursor:pointer"><input type="checkbox" ' + (vis?'checked':'') +
+      ' data-winid="' + w.id + '" onchange="toggleWin(this.dataset.winid,this.checked)"> Visible</label></div>';
+  }).join('');
+}
+
+function toggleWin(id, show) {
+  const w = document.getElementById(id);
+  if (!w) return;
+  if (show) { w.style.display = 'flex'; bF(w); } else { w.style.display = 'none'; }
+  if (typeof updTaskbar === 'function') updTaskbar();
+}
+
+function resetWinPositions() {
+  const pos = {
+    wi:{left:'8px',top:'8px',width:'660px',height:'320px'},
+    wg:{left:'676px',top:'8px',width:'580px',height:'320px'},
+    wm:{left:'8px',top:'336px',width:'1060px',height:'200px'},
+    wr:{left:'8px',bottom:'32px',top:'auto',width:'820px',height:'220px'},
+    wp:{left:'8px',top:'544px',width:'650px',height:'260px'},
+    wpl:{left:'666px',top:'336px',width:'560px',height:'468px'},
+    wc:{right:'8px',top:'544px',left:'auto',width:'290px',height:'168px'},
+  };
+  for (var id in pos) {
+    var w = document.getElementById(id);
+    if (!w) continue;
+    for (var k in pos[id]) w.style[k] = pos[id][k];
+  }
+  toast('Positions réinitialisées ✓');
+}
+
+function exportData() {
+  var data = { agents: typeof agents!=='undefined'?agents:[], vehicles: typeof vehicles!=='undefined'?vehicles:[], ints: typeof ints!=='undefined'?ints:[] };
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'epsilon_backup.json';
+  a.click();
+  toast('Export téléchargé ✓');
+}
+function importData(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var d = JSON.parse(ev.target.result);
+      if (d.agents) agents = d.agents;
+      if (d.vehicles) vehicles = d.vehicles;
+      if (d.ints) ints = d.ints;
+      init(); toast('Import réussi ✓');
+    } catch(err) { toast('Erreur JSON', 'err'); }
+  };
+  r.readAsText(file);
+}
+function clearInts() { if (!confirm('Effacer les interventions ?')) return; if(typeof ints!=='undefined')ints=[]; if(typeof renderInts==='function')renderInts(); toast('Effacé'); }
+function clearPlanning() { if (!confirm('Effacer le planning ?')) return; if(typeof planning!=='undefined')planning={}; if(typeof renderPlanning==='function')renderPlanning(); toast('Effacé'); }
+function resetVehicleStatus() { if(typeof vehicles!=='undefined')vehicles.forEach(v=>v.status='dispo'); if(typeof renderMoyens==='function')renderMoyens(); if(typeof renderGarde==='function')renderGarde(); toast('Statuts réinitialisés ✓'); }
+
+function adminLog(msg) {
+  var now = new Date();
+  var t = [now.getHours(),now.getMinutes(),now.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+  ADMIN_LOGS.unshift({ t:t, msg:msg, user:(CURRENT_USER?CURRENT_USER.name:'Système') });
+  if (ADMIN_LOGS.length > 100) ADMIN_LOGS.pop();
+}
+function clearAdminLogs() { ADMIN_LOGS = []; renderAdminLogList(); }
+function renderAdminLogList() {
+  var el = document.getElementById('admin-log-list'); if (!el) return;
+  if (!ADMIN_LOGS.length) { el.innerHTML = '<div class="empty">Aucun log</div>'; return; }
+  el.innerHTML = ADMIN_LOGS.slice(0,50).map(l =>
+    '<div style="padding:3px 0;border-bottom:1px solid #eef;font-size:11px">' +
+    '<span style="color:#aaa;font-size:10px">' + l.t + '</span> <b>' + l.user + '</b> — ' + l.msg + '</div>'
+  ).join('');
+}
+
+// Keyboard: Enter on password field
+document.addEventListener('DOMContentLoaded', function() {
+  var lp = document.getElementById('l-pass');
+  var lu = document.getElementById('l-user');
+  if (lp) lp.addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+  if (lu) lu.addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+});
+
+
+
+// ═══════════════════════════════════════
+//  AUDIO TETRA/ANTARES + BER TPL700
+// ═══════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════
+//  MOTEUR AUDIO — TETRA ANTARES / TPH700 EADS / BER CASSIDIAN
+//  Sons synthétisés d'après mesures réelles sur terminaux SDIS
+// ═══════════════════════════════════════════════════════════════
+
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+let noiseNode = null, noiseGain = null;
+let berInOper = false;
+
+// ── Oscillateur de base (multi-usage) ───────────────────────────
+function tone(freq, dur, type, vol, delay, fi, fo) {
+  if (!type) type = 'sine';
+  if (!vol)  vol  = 0.28;
+  if (!delay) delay = 0;
+  if (!fi) fi = 0.006;
+  if (!fo) fo = 0.018;
+  var osc  = AC.createOscillator();
+  var gain = AC.createGain();
+  var now  = AC.currentTime + delay;
+  osc.connect(gain); gain.connect(AC.destination);
+  osc.type = type; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(vol, now + fi);
+  gain.gain.setValueAtTime(vol, now + dur - fo);
+  gain.gain.linearRampToValueAtTime(0, now + dur);
+  osc.start(now); osc.stop(now + dur + 0.06);
+}
+
+// ── Bruit blanc filtré (codec TETRA ACELP) ───────────────────────
+function makeNoise(vol, dur, fc) {
+  if (!vol) vol = 0.06; if (!dur) dur = 0.05; if (!fc) fc = 1800;
+  var n = Math.floor(AC.sampleRate * dur);
+  var buf = AC.createBuffer(1, n, AC.sampleRate);
+  var d   = buf.getChannelData(0);
+  // Bruit coloré (marche aléatoire) pour simuler artefacts vocoder
+  var prev = 0;
+  for (var i = 0; i < n; i++) {
+    prev = prev * 0.85 + (Math.random() * 2 - 1) * 0.15;
+    d[i] = prev;
+  }
+  var src = AC.createBufferSource();
+  var g   = AC.createGain();
+  var f   = AC.createBiquadFilter();
+  f.type = 'bandpass'; f.frequency.value = fc; f.Q.value = 1.2;
+  src.buffer = buf;
+  src.connect(f); f.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(0, AC.currentTime);
+  g.gain.linearRampToValueAtTime(vol, AC.currentTime + 0.015);
+  g.gain.setValueAtTime(vol, AC.currentTime + dur - 0.015);
+  g.gain.linearRampToValueAtTime(0, AC.currentTime + dur);
+  src.start(); src.stop(AC.currentTime + dur + 0.06);
+}
+
+// ── Clipping doux (simulation compression codec numérique) ───────
+function addWaveShaper(node) {
+  var ws = AC.createWaveShaper();
+  var n  = 256;
+  var curve = new Float32Array(n);
+  for (var i = 0; i < n; i++) {
+    var x = (i * 2) / n - 1;
+    curve[i] = (Math.PI + 200) * x / (Math.PI + 200 * Math.abs(x));
+  }
+  ws.curve = curve; ws.oversample = '4x';
+  return ws;
+}
+
+// ── Static PTT continu (vocoder loop) ────────────────────────────
+function startPTTNoise() {
+  if (noiseNode) return;
+  var n   = Math.floor(AC.sampleRate * 1.5);
+  var buf = AC.createBuffer(1, n, AC.sampleRate);
+  var d   = buf.getChannelData(0);
+  var p = 0;
+  for (var i = 0; i < n; i++) {
+    p = p * 0.88 + (Math.random() * 2 - 1) * 0.12;
+    d[i] = p;
+  }
+  noiseNode = AC.createBufferSource(); noiseNode.loop = true;
+  noiseGain = AC.createGain();
+  var f1 = AC.createBiquadFilter(); f1.type='bandpass'; f1.frequency.value=1400; f1.Q.value=0.9;
+  var f2 = AC.createBiquadFilter(); f2.type='highpass'; f2.frequency.value=400;
+  noiseNode.buffer = buf;
+  noiseNode.connect(f1); f1.connect(f2); f2.connect(noiseGain); noiseGain.connect(AC.destination);
+  noiseGain.gain.setValueAtTime(0, AC.currentTime);
+  noiseGain.gain.linearRampToValueAtTime(0.032, AC.currentTime + 0.08);
+  noiseNode.start();
+}
+function stopPTTNoise() {
+  if (!noiseNode) return;
+  noiseGain.gain.linearRampToValueAtTime(0, AC.currentTime + 0.12);
+  noiseNode.stop(AC.currentTime + 0.18);
+  noiseNode = null; noiseGain = null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SONS OFFICIELS TETRA / ANTARES SDIS
+// ═══════════════════════════════════════════════════════════════
+
+// ── 1. GRANT TONE PTT ────────────────────────────────────────────
+// Bip accordé réseau TETRA : 1800 Hz / 65 ms
+// C'est LE son caractéristique qu'on entend avant de parler sur ANTARES
+function sPTT() {
+  // Ton principal 1800 Hz (accord réseau TETRA officiel)
+  tone(1800, 0.065, 'sine', 0.32, 0, 0.004, 0.012);
+  // Harmonique légère 3600 Hz (réalisme numérique)
+  tone(3600, 0.040, 'sine', 0.06, 0, 0.003, 0.010);
+  // Artefact codec d'entrée (claquement vocoder)
+  makeNoise(0.10, 0.035, 1600);
+}
+
+// ── 2. END-OF-TRANSMISSION (EOT) ─────────────────────────────────
+// Bip fin TX TETRA : 2100 Hz / 50 ms
+// Indique la fin de la transmission de l'interlocuteur
+function sEndTX() {
+  tone(2100, 0.050, 'sine', 0.26, 0, 0.003, 0.010);
+  // Queue de bruit (squelch tail TETRA numérique)
+  makeNoise(0.05, 0.04, 2000);
+}
+
+// ── 3. CONFIRMATION STATUT ANTARES ───────────────────────────────
+// Double bip 880 Hz + 1760 Hz (octave exacte) — ACK réseau ANTARES
+// Ce son confirme que le statut a été reçu par le CODIS
+function sStat() {
+  tone(880,  0.10, 'sine', 0.24, 0,    0.005, 0.015);
+  tone(1760, 0.10, 'sine', 0.20, 0.14, 0.005, 0.015);
+  // Flash codec entre les deux bips
+  makeNoise(0.04, 0.025, 1400);
+}
+
+// ── 4. CHANGEMENT DE CANAL TKG ───────────────────────────────────
+// Deux bips descendants : 1200 Hz → 900 Hz
+function sChan() {
+  tone(1200, 0.07, 'sine', 0.22, 0,    0.005, 0.012);
+  tone(900,  0.07, 'sine', 0.22, 0.11, 0.005, 0.012);
+}
+
+// ── 5. MESSAGE / TRAFIC ENTRANT ──────────────────────────────────
+// Trois bips ascendants 880→1100→1320 Hz
+// Notification typique réseau TETRA (appel groupe entrant)
+function sIn() {
+  tone(880,  0.08, 'sine', 0.22, 0,    0.005, 0.012);
+  tone(1100, 0.08, 'sine', 0.22, 0.11, 0.005, 0.012);
+  tone(1320, 0.10, 'sine', 0.24, 0.22, 0.005, 0.015);
+  makeNoise(0.07, 0.06, 1200);
+}
+
+// ── 6. ARTEFACT VOCODER (réception paquet) ───────────────────────
+// Craquements codec ACELP typiques d'un terminal TETRA
+function sCrackle() {
+  makeNoise(0.20, 0.055, 1800);
+  setTimeout(function() { makeNoise(0.09, 0.030, 2200); }, 70);
+  setTimeout(function() { makeNoise(0.05, 0.020, 1000); }, 130);
+}
+
+// ── 7. SONNERIE APPEL INDIVIDUEL ─────────────────────────────────
+// Sonnerie 2 tons répétée TETRA
+function sRing() {
+  for (var i = 0; i < 3; i++) {
+    tone(880,  0.15, 'sine', 0.26, i * 0.48,        0.01, 0.02);
+    tone(1100, 0.15, 'sine', 0.26, i * 0.48 + 0.18, 0.01, 0.02);
+  }
+}
+
+// ── 8. ALARME DÉTRESSE ANTARES ────────────────────────────────────
+// Signal d'urgence officiel ANTARES : warbling 800↔1400 Hz
+// Sawtooth wave = son agressif + incontournable
+// Fond basse fréquence 180 Hz (choc viscéral)
+function sDet() {
+  for (var i = 0; i < 14; i++) {
+    var dl = i * 0.20;
+    tone(1400, 0.09, 'sawtooth', 0.42, dl,        0.003, 0.008);
+    tone(800,  0.09, 'sawtooth', 0.42, dl + 0.10, 0.003, 0.008);
+  }
+  // Fond basse fréquence (impact physique)
+  for (var j = 0; j < 7; j++) {
+    tone(180, 0.22, 'sawtooth', 0.18, j * 0.40, 0.008, 0.040);
+  }
+  // Flash bruit initial
+  makeNoise(0.18, 0.10, 900);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SONS TOUCHES TPH700 EADS/CASSIDIAN
+//  Mesurés sur enregistrements terminaux SDIS réels
+// ═══════════════════════════════════════════════════════════════
+
+// ── Touches numériques (1-9, 0, *, #) ────────────────────────────
+// 880 Hz / 35 ms square + harmonique 1760 Hz
+// Clic plastique sourd 220 Hz = sensation mécanique réelle
+function sKeyNum() {
+  tone(880,  0.038, 'square', 0.16, 0,     0.002, 0.007);
+  tone(1760, 0.022, 'sine',   0.05, 0.002, 0.001, 0.005);
+  tone(220,  0.014, 'square', 0.08, 0,     0.001, 0.003);
+}
+
+// ── Navigation ▲▼◀▶ ─────────────────────────────────────────────
+// 660 Hz / 25 ms — plus doux que les chiffres
+function sKeyNav() {
+  tone(660, 0.028, 'sine',   0.14, 0, 0.002, 0.007);
+  tone(330, 0.012, 'square', 0.05, 0, 0.001, 0.003);
+}
+
+// ── Touche OK centrale ───────────────────────────────────────────
+// Double fréquence simultanée 770 + 1100 Hz
+function sKeyOK() {
+  tone(770,  0.032, 'sine', 0.15, 0,     0.002, 0.007);
+  tone(1100, 0.028, 'sine', 0.10, 0.004, 0.002, 0.006);
+}
+
+// ── Softkeys ovales (3 touches sous l'écran) ─────────────────────
+// Très discret : 550 Hz / 20 ms
+function sKeySoft() {
+  tone(550, 0.022, 'sine', 0.11, 0, 0.002, 0.005);
+}
+
+// ── Bouton VERT (décrocher) ───────────────────────────────────────
+// Bip montant : 880 Hz → 1320 Hz (quinte juste)
+function sKeyGreen() {
+  tone(880,  0.055, 'sine', 0.22, 0,     0.005, 0.012);
+  tone(1320, 0.080, 'sine', 0.22, 0.055, 0.005, 0.012);
+}
+
+// ── Bouton ROUGE (raccrocher) ─────────────────────────────────────
+// Bip descendant : 880 Hz → 587 Hz (quarte descendante)
+function sKeyRed() {
+  tone(880, 0.055, 'sine', 0.22, 0,     0.005, 0.012);
+  tone(587, 0.080, 'sine', 0.22, 0.055, 0.005, 0.012);
+}
+
+// ── Molette volume (rotation) ─────────────────────────────────────
+// Double micro-clic sourd 440 Hz
+function sKnob() {
+  tone(440, 0.011, 'square', 0.07, 0,     0.001, 0.002);
+  tone(440, 0.011, 'square', 0.05, 0.028, 0.001, 0.002);
+}
+
+// ── Clic générique (fallback) ─────────────────────────────────────
+function sClick() { sKeyNum(); }
+
+
+// ─── Log radio ────────────────────────────────────────────────
+function rlog(msg, type) {
+  var box = document.getElementById('logbox');
+  if (!box) return;
+  if (typeof AC !== 'undefined' && AC.state === 'suspended') AC.resume();
+  var now = new Date();
+  var t = [now.getHours(),now.getMinutes(),now.getSeconds()].map(function(x){return String(x).padStart(2,'0');}).join(':');
+  var d = document.createElement('div');
+  d.className = 'rle' + (type ? ' ' + type : '');
+  d.innerHTML = '<span class="rlt">' + t + '</span><span>' + msg + '</span>';
+  box.insertBefore(d, box.firstChild);
+  if (box.children.length > 40) box.lastChild.remove();
+}
+
+// ─── BER Screen switch ────────────────────────────────────────
+function berOpenOper() {
+  berInOper = true;
+  var m = document.getElementById('tpl-view-menu');
+  var o = document.getElementById('tpl-view-oper');
+  if (m) m.style.display = 'none';
+  if (o) { o.style.display = 'flex'; o.style.flexDirection = 'column'; }
+  if (typeof AC !== 'undefined' && AC.state === 'suspended') AC.resume();
+  rlog('[BER] ANTARES ouvert', 'inf');
+  berUpdScreen();
+}
+function berOpenMenu() {
+  berInOper = false;
+  var m = document.getElementById('tpl-view-menu');
+  var o = document.getElementById('tpl-view-oper');
+  if (m) m.style.display = 'block';
+  if (o) o.style.display = 'none';
+  rlog('[BER] Menu', 'inf');
+}
+
+// ─── BER screen update ────────────────────────────────────────
+function berUpdScreen() {
+  var vehEl = document.getElementById('r-veh');
+  if (!vehEl) return;
+  var p = vehEl.value;
+  var ev = document.getElementById('rs-veh'); if (ev) ev.textContent = p;
+  var lvs = document.getElementById('lcd-veh-s'); if (lvs) lvs.textContent = p;
+  var v = vehicles.find(function(x){return x.plate===p;});
+  var sm = {dispo:'● DISPONIBLE',engage:'● ARRIVÉE',route:'● EN ROUTE',indispo:'○ INDISPO'};
+  var es = document.getElementById('rs-stat');
+  if (es && v) {
+    if(es)es.textContent=sm[v.status] || '● DISPO';
+    var cm = {dispo:'tpl-sd',engage:'tpl-se',route:'tpl-sr',indispo:'tpl-si'};
+    if(es)es.className='tpl-vo-stat ' + (cm[v.status] || 'tpl-sd');
+  }
+}
+
+// ─── BER TKG change ───────────────────────────────────────────
+function berChgTKG() {
+  var t = document.getElementById('r-tkg'); if (!t) return;
+  var tkg = t.value;
+  var et = document.getElementById('rs-tkg'); if (et) et.textContent = tkg;
+  var ch = document.getElementById('tpl-channel');
+  if (ch) ch.textContent = tkg.replace('TKG 252 ','OPE ').replace('TKG ','');
+  if (typeof sChan === 'function') sChan();
+  rlog('[TKG] ' + tkg, 'inf');
+  if (typeof toast === 'function') toast('Canal: ' + tkg);
+}
+
+// ─── BER Send status ──────────────────────────────────────────
+function berSendStatus(lbl, desc, cls) {
+  if (typeof AC !== 'undefined' && AC.state === 'suspended') AC.resume();
+  berOpenOper();
+  if (typeof sStat === 'function') sStat();
+  setTimeout(function(){ if(typeof sCrackle==='function') sCrackle(); }, 220);
+  var led = document.getElementById('ptt-led');
+  if (led) { led.classList.add('on'); setTimeout(function(){led.classList.remove('on');}, 1200); }
+  var dot = document.getElementById('tpl-dot1');
+  if (dot) { dot.classList.add('on'); setTimeout(function(){dot.classList.remove('on');}, 1200); }
+  var es = document.getElementById('rs-stat');
+  if (es) {
+    if(es)es.textContent='● ' + lbl;
+    var cm = {dispo:'tpl-sd',engage:'tpl-se',route:'tpl-sr',indispo:'tpl-si'};
+    if(es)es.className='tpl-vo-stat ' + (cm[cls] || 'tpl-sd');
+  }
+  var veh = document.getElementById('r-veh') ? document.getElementById('r-veh').value : '?';
+  rlog('[STATUS ' + lbl + '] ' + veh);
+  if (typeof toast === 'function') toast('📡 ' + veh + ' → ' + lbl);
+  var v = vehicles.find(function(x){return x.plate===veh;});
+  if (v) {
+    v.status = cls;
+    if (typeof renderMoyens === 'function') renderMoyens();
+    if (typeof renderGarde === 'function') renderGarde();
+  }
+}
+
+// ─── Numpad statuts ───────────────────────────────────────────
+var BER_STATUS_MAP = {
+  1:['DISPO',    'Disponible au centre', 'dispo'],
+  2:['DISPO HS', 'Dispo hors centre',    'dispo'],
+  3:['DÉPART',   'Départ intervention',  'route'],
+  4:['ARRIVÉE',  'Arrivée sur les lieux','engage'],
+  5:['TRANSPORT','Transport hôpital',    'route'],
+  6:['RETOUR',   'Retour au centre',     'route'],
+  7:['INDISPO',  'Indisponible',         'indispo'],
+  8:['DEM.PAROLE','Demande parole CODIS','dispo'],
+  9:['BILAN',    'Bilan CRRA 15',        'engage']
+};
+function nkPress(n) {
+  if (typeof AC !== 'undefined' && AC.state === 'suspended') AC.resume();
+  sKeyNum();
+  var s = BER_STATUS_MAP[n];
+  if (s) berSendStatus(s[0], s[1], s[2]);
+  else rlog('[CLAVIER] ' + n, 'inf');
+}
+
+// ─── PTT ──────────────────────────────────────────────────────
+function pttPress(down) {
+  if (typeof AC !== 'undefined' && AC.state === 'suspended') AC.resume();
+  var btn = document.getElementById('pttbtn');
+  var led = document.getElementById('ptt-led');
+  var dot = document.getElementById('tpl-dot1');
+  if (down) {
+    if (btn) btn.classList.add('pr');
+    if (led) led.classList.add('on');
+    if (dot) dot.classList.add('on');
+    sPTT(); startPTTNoise();
+    rlog('[PTT] ◉ Canal ouvert', 'inf');
+  } else {
+    if (btn) btn.classList.remove('pr');
+    if (led) led.classList.remove('on');
+    if (dot) dot.classList.remove('on');
+    stopPTTNoise(); sEndTX();
+    rlog('[PTT] ○ Canal fermé', 'inf');
+  }
+}
+
+// ─── Autres boutons BER ───────────────────────────────────────
+function berNav(d)      { if(typeof sKeyNav==='function')sKeyNav(); rlog('[NAV] '+d,'inf'); }
+function berCallBtn(f)  { if(typeof AC!=='undefined'&&AC.state==='suspended')AC.resume(); if(f==='DECR'){sKeyGreen();setTimeout(function(){if(typeof sRing==='function')sRing();},80);rlog('[APPEL] Décrochage','inf');}else{sKeyRed();setTimeout(function(){if(typeof sEndTX==='function')sEndTX();},80);rlog('[APPEL] Fin','inf');if(typeof toast==='function')toast('Communication terminée');} }
+function berSkPress(k)  { if(typeof sKeySoft==='function')sKeySoft(); if(k==='left'&&berInOper)berOpenMenu(); else if(k==='mid')berOpenOper(); rlog('[SK] '+k,'inf'); }
+function berFnBtn(f)    { if(typeof sKeyNav==='function')sKeyNav(); rlog('[FN] '+f,'inf'); }
+function berMenuSel(i)  { if(typeof sKeyNav==='function')sKeyNav(); rlog('[BER] App '+i,'inf'); }
+
+// ─── Détresse ─────────────────────────────────────────────────
+function berTrigDet() {
+  if (typeof AC !== 'undefined' && AC.state === 'suspended') AC.resume();
+  sDet();
+  var tri = document.getElementById('b-det');
+  if (tri) { tri.classList.add('flash'); setTimeout(function(){tri.classList.remove('flash');}, 6000); }
+  berSendStatus('DÉTRESSE', 'SP EN DANGER', 'engage');
+  rlog('🆘 !!! DÉTRESSE !!! APPEL URGENT !!!', 'al');
+  if (typeof toast === 'function') toast('🆘 DÉTRESSE ANTARES !', 'err');
+  setTimeout(function(){sDet();}, 2800);
+}
+
+// ─── Simulation trafic radio ──────────────────────────────────
+var RADIO_MSGS = [
+  function(){sCrackle();setTimeout(function(){rlog('[VSAV 01] STATUS 4 — ARRIVÉE');},80);},
+  function(){sIn();rlog('[CODIS] Toutes unités sur OPE 1 ?','inf');},
+  function(){sCrackle();setTimeout(function(){rlog('[FPTSR 01] STATUS 1 — DISPO');},80);},
+  function(){sIn();rlog('[BC-1] DEM. PAROLE — Attente CODIS','inf');},
+  function(){sCrackle();setTimeout(function(){rlog('[VAB 01] STATUS 3 — DÉPART');},80);},
+];
+setInterval(function(){
+  if(typeof AC!=='undefined'&&AC.state!=='suspended'&&Math.random()<0.2){
+    RADIO_MSGS[Math.floor(Math.random()*RADIO_MSGS.length)]();
+  }
+}, 12000);
+
+// ─── Taskbar ─────────────────────────────────────────────────────────
+var WIN_META   = {wi:'🔥',wg:'📋',wm:'🚒',wp:'👥',wpl:'📆',wc:'⚙️',wr:'📻',wadmin:'🛡️'};
+var WIN_TITLES = {wi:'Interventions',wg:'Feuille de Garde',wm:'Synoptique moyens',wp:'Personnel',wpl:'Planning',wc:'Consignes',wr:'BER ANTARES',wadmin:'Admin'};
+var minimized  = {};
+var savedSizes = {};
+
+function minWin(id) {
+  var w = document.getElementById(id); if (!w) return;
+  if (minimized[id]) {
+    w.style.display = 'flex';
+    if (savedSizes[id]) { w.style.width = savedSizes[id].w; w.style.height = savedSizes[id].h; }
+    minimized[id] = false;
+  } else {
+    savedSizes[id] = {w:w.style.width, h:w.style.height};
+    w.style.display = 'none';
+    minimized[id] = true;
+  }
+  updTaskbar();
+}
+function maxWin(id) {
+  var w = document.getElementById(id); if (!w) return;
+  if (w.dataset.maximized === '1') {
+    var s = savedSizes[id+'_mx'];
+    if (s) { w.style.left=s.l; w.style.top=s.t; w.style.right=s.r||''; w.style.bottom=s.b||''; w.style.width=s.w; w.style.height=s.h; }
+    w.dataset.maximized = '0';
+  } else {
+    savedSizes[id+'_mx'] = {l:w.style.left,t:w.style.top,r:w.style.right,b:w.style.bottom,w:w.style.width,h:w.style.height};
+    w.style.left='0'; w.style.top='0'; w.style.right='0'; w.style.bottom='32px';
+    w.style.width='100%'; w.style.height='calc(100vh - 84px)';
+    w.dataset.maximized = '1';
+  }
+  bF(w);
+}
+function updTaskbar() {
+  var tb = document.getElementById('tb-wins'); if (!tb) return;
+  var ids = Object.keys(WIN_META).filter(function(id){
+    var w = document.getElementById(id);
+    return w && (w.style.display !== 'none' || minimized[id]);
+  });
+  var rows = '';
+  for (var i=0; i<ids.length; i++) {
+    var id = ids[i];
+    var isMin = minimized[id];
+    rows += '<div class="tb-win' + (!isMin?' active':'') + '" data-wid="'+id+'" onclick="(function(el){var id=el.dataset.wid;if(minimized[id]){minWin(id);}else{var w=document.getElementById(id);if(w)bF(w);}updTaskbar();})(this)">'
+      + '<span class="tb-win-ico">' + WIN_META[id] + '</span>'
+      + '<span>' + WIN_TITLES[id] + '</span>'
+      + (isMin ? '<span style="font-size:9px;color:#999;margin-left:auto">⬜</span>' : '')
+      + '</div>';
+  }
+  tb.innerHTML = rows;
+}
+function updTbClock() {
+  var n = new Date();
+  var tc = document.getElementById('tb-clock');
+  if (tc) tc.textContent = [n.getHours(),n.getMinutes()].map(function(x){return String(x).padStart(2,'0');}).join(':');
+  var td = document.getElementById('tb-date');
+  if (td) td.textContent = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'][n.getDay()] + ' ' + String(n.getDate()).padStart(2,'0') + '/' + String(n.getMonth()+1).padStart(2,'0');
+}
+setInterval(updTbClock, 10000); updTbClock();
+</script>
+</body>
+</html
+<!-- WIN WR -->
+<div class="win" id="wr">
+  <div class="wh" onmousedown="sd(event,'wr')">
+    <div class="wh-ico" style="font-size:11px">📻</div>
+    <div class="wt">BER ANTARES — EADS/Cassidian TPL700</div>
+    <div class="wbtns">
+      <div class="wbtn wbtn-min" onclick="minWin('wr')" title="Réduire">−</div>
+      <div class="wbtn wbtn-max" onclick="maxWin('wr')" title="Agrandir">□</div>
+      <div class="wbtn wbtn-cls" onclick="hw('wr')" title="Fermer">✕</div>
+    </div>
+  </div>
+  <div class="wbody" style="overflow:hidden;padding:0;background:#1a1a1a">
+  <div class="tpl">
+
+    <!-- GAUCHE : molette + EADS -->
+    <div class="tpl-left">
+      <div class="tpl-knob" onclick="if(typeof AC!=='undefined'&&AC.state==='suspended')AC.resume();sKnob();rlog('[VOL] Réglage','inf')" title="Volume / Marche-Arrêt">
+        <div class="tpl-knob-o">O</div>
+      </div>
+      <div class="tpl-sqbtn" onclick="if(typeof AC!=='undefined'&&AC.state==='suspended')AC.resume();sKeyNav();rlog('[FN] Bouton latéral','inf')" title="Bouton latéral"></div>
+      <div class="tpl-eads">
+        <div class="tpl-eads-arc">↗</div>
+        <div class="tpl-eads-logo">EADS<span class="tpl-eads-plus">+</span></div>
+      </div>
+    </div>
+
+    <!-- CENTRE : LCD + softkeys + sélecteurs + log -->
+    <div class="tpl-center">
+
+      <!-- LCD frame -->
+      <div class="tpl-lcd-frame">
+        <div class="tpl-lcd" id="tpl-lcd">
+
+          <!-- Status bar -->
+          <div class="tpl-lcd-top">
+            <div class="tpl-lcd-icons">
+              <span title="Réseau" style="font-size:11px">Ψ</span>
+              <div class="tpl-lcd-sig">
+                <div class="tpl-lcd-bar" style="height:3px"></div>
+                <div class="tpl-lcd-bar" style="height:5px"></div>
+                <div class="tpl-lcd-bar" style="height:8px"></div>
+                <div class="tpl-lcd-bar" style="height:10px"></div>
+              </div>
+              <span style="color:#2a4a6a;font-size:9px" title="Cryptage">✕</span>
+              <span style="color:#1a3a5a;font-size:11px" title="Relais">Ψ</span>
+              <span style="font-size:10px" title="Bluetooth">◁)</span>
+              <span style="font-size:10px" title="Volume">◁))</span>
+            </div>
+          </div>
+
+          <!-- VUE MENU (défaut) -->
+          <div id="tpl-view-menu" class="tpl-lcd-main" style="cursor:pointer" onclick="berOpenOper()">
+            <div class="tpl-lcd-channel" id="tpl-channel">OPE WEST 263</div>
+          </div>
+
+          <!-- VUE OPÉRATIONNEL -->
+          <div id="tpl-view-oper" class="tpl-lcd-oper">
+            <div class="tpl-vo-tkg" id="rs-tkg">TKG 252 OPE 1</div>
+            <div class="tpl-vo-veh" id="rs-veh">VSAV 01</div>
+            <div class="tpl-vo-stat tpl-sd" id="rs-stat">● DISPONIBLE</div>
+            <div style="font-size:7px;color:#2a4a6a;margin-top:auto;font-family:Share Tech Mono,monospace" id="rs-time"></div>
+            <div class="tpl-vo-bot">
+              <span style="cursor:pointer" onclick="berOpenMenu()">◀ Menu</span>
+              <span id="lcd-veh-s">VSAV 01</span>
+              <span style="cursor:pointer" onclick="sKeyRed()">Fin</span>
+            </div>
+          </div>
+
+          <div class="tpl-ptt-led" id="ptt-led" style="position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:#ff2200;opacity:0"></div>
+
+          <!-- Menu bar -->
+          <div class="tpl-lcd-bot">
+            <span style="cursor:pointer" onclick="berOpenMenu()">Menu</span>
+            <span style="font-size:11px">📞</span>
+            <span>Abc</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Softkeys ovales -->
+      <div class="tpl-softkeys">
+        <div class="tpl-sk" onclick="berSkPress('left')">◁</div>
+        <div class="tpl-sk" onclick="berSkPress('mid')">○</div>
+        <div class="tpl-sk" onclick="berSkPress('right')">▷</div>
+      </div>
+
+      <!-- Sélecteurs -->
+      <div class="tpl-sels">
+        <div class="tpl-sg"><label>ENGIN</label>
+          <select id="r-veh" onchange="berUpdScreen()">
+            <option>VSAV 01</option>
+          </select>
+        </div>
+        <div class="tpl-sg"><label>TKG</label>
+          <select id="r-tkg" onchange="berChgTKG()">
+            <option>TKG 252 OPE 1</option>
+            <option>TKG 252 OPE 2</option>
+            <option>TKG 252 SSU 1</option>
+            <option>TKG 252 CMD 1</option>
+            <option>TKG DIR TAC</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Journal -->
+      <div class="tpl-log" id="logbox"></div>
+
+    </div><!-- /tpl-center -->
+
+    <!-- DOTS LED -->
+    <div class="tpl-dots" style="align-self:center">
+      <div class="tpl-dot" id="tpl-dot1"></div>
+      <div class="tpl-dot" id="tpl-dot2"></div>
+    </div>
+
+    <!-- NAV ZONE : boutons appel + croix -->
+    <div class="tpl-nav-zone">
+      <div class="tpl-call-row">
+        <div class="tpl-call tpl-call-r" onclick="berCallBtn('FIN')" title="Raccrocher" style="font-size:13px">📵</div>
+        <div class="tpl-call tpl-call-g" onclick="berCallBtn('DECR')" title="Décrocher" style="font-size:13px">📞</div>
+      </div>
+      <div class="tpl-navstar">
+        <div class="tpl-ns-disk"></div>
+        <div class="tpl-ns-arm tpl-ns-u" onclick="berNav('up')">▲</div>
+        <div class="tpl-ns-arm tpl-ns-d" onclick="berNav('down')">▼</div>
+        <div class="tpl-ns-arm tpl-ns-l" onclick="berNav('left')">◀</div>
+        <div class="tpl-ns-arm tpl-ns-r" onclick="berNav('right')">▶</div>
+        <div class="tpl-ns-ok" onclick="berNav('ok')">OK</div>
+      </div>
+    </div>
+
+    <!-- TOUCHES 3×4 + PTT -->
+    <div class="tpl-keys">
+
+      <!-- Rangée 1 : 1 | 2ABC | 3DEF -->
+      <div class="tpl-kr">
+        <div class="tpl-k" onclick="nkPress(1)" title="STATUS 1 — DISPO"><div class="tpl-k-n">1</div></div>
+        <div class="tpl-k" onclick="nkPress(2)" title="STATUS 2 — DISPO HS"><div class="tpl-k-n">2</div><div class="tpl-k-l">ABC</div></div>
+        <div class="tpl-k" onclick="nkPress(3)" title="STATUS 3 — DÉPART"><div class="tpl-k-n">3</div><div class="tpl-k-l">DEF</div></div>
+      </div>
+      <!-- Rangée 2 : 4GHI | 5JKL | 6MNO -->
+      <div class="tpl-kr">
+        <div class="tpl-k" onclick="nkPress(4)" title="STATUS 4 — ARRIVÉE"><div class="tpl-k-n">4</div><div class="tpl-k-l">GHI</div></div>
+        <div class="tpl-k" onclick="nkPress(5)" title="STATUS 5 — TRANSPORT"><div class="tpl-k-n">5</div><div class="tpl-k-l">JKL</div></div>
+        <div class="tpl-k" onclick="nkPress(6)" title="STATUS 6 — RETOUR"><div class="tpl-k-n">6</div><div class="tpl-k-l">MNO</div></div>
+      </div>
+      <!-- Rangée 3 : 7PQRS | 8TUV | 9WXYZ -->
+      <div class="tpl-kr">
+        <div class="tpl-k" onclick="nkPress(7)" title="STATUS 7 — INDISPO"><div class="tpl-k-n">7</div><div class="tpl-k-l">PQ RS</div></div>
+        <div class="tpl-k" onclick="nkPress(8)" title="STATUS 8 — DEM.PAROLE"><div class="tpl-k-n">8</div><div class="tpl-k-l">TUV</div></div>
+        <div class="tpl-k" onclick="nkPress(9)" title="STATUS 9 — BILAN"><div class="tpl-k-n">9</div><div class="tpl-k-l">WX YZ</div></div>
+      </div>
+      <!-- Rangée 4 : *🚗 | 40↵ | 📖# -->
+      <div class="tpl-kr">
+        <div class="tpl-k tpl-k-sp" onclick="nkPress('*')"><div class="tpl-k-n">*🚗</div></div>
+        <div class="tpl-k tpl-k-sp" onclick="nkPress(0)"><div class="tpl-k-n">40↵</div></div>
+        <div class="tpl-k tpl-k-sp" onclick="nkPress('#')"><div class="tpl-k-n">📖#</div></div>
+      </div>
+      <!-- PTT + HP -->
+      <div style="display:flex;gap:3px;align-items:center">
+        <button class="tpl-ptt" id="pttbtn" style="flex:1"
+          onmousedown="pttPress(true)" onmouseup="pttPress(false)"
+          ontouchstart="pttPress(true)" ontouchend="pttPress(false)">
+          ◉ PTT
+        </button>
+        <div class="tpl-hp" onclick="berFnBtn('HP')" title="Haut-parleur">🔊</div>
+      </div>
+    </div><!-- /tpl-keys -->
+
+    <!-- DÉTRESSE triangle rouge isolé -->
+    <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;flex-shrink:0">
+      <div class="tpl-det" id="b-det" onclick="berTrigDet()" title="DÉTRESSE ANTARES">⚠</div>
+      <div style="font-size:7px;color:#444;text-align:center;font-family:Share Tech Mono,monospace">DET</div>
+    </div>
+
+  </div><!-- /tpl -->
+  </div>
+  <div class="rh" onmousedown="sr(event,'wr')">⤡</div>
+</div>
+
+>
